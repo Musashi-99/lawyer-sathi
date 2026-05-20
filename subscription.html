@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lawyer Sathi — Wallet & Plans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<style>
+body { background: var(--bg-secondary); }
+
+.nav-wrap { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,0.85); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(15,28,77,0.06); }
+.nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 16px; }
+.brand-mark { width: 28px; height: 28px; border-radius: 7px; background: var(--navy-800); display: grid; place-items: center; color: var(--gold-400); }
+.brand-mark svg { width: 15px; height: 15px; }
+.back-link { display: inline-flex; gap: 8px; align-items: center; color: var(--text-secondary); font-size: 13.5px; font-weight: 500; }
+
+.page { padding: 36px 0 80px; }
+.page-head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 28px; gap: 20px; flex-wrap: wrap; }
+.page-head h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.025em; margin: 6px 0 4px; }
+.page-head .sub { font-size: 14.5px; color: var(--text-tertiary); }
+
+/* Tabs */
+.tabs-bar { display: inline-flex; gap: 4px; background: #fff; border: 1px solid var(--border-primary); padding: 4px; border-radius: 12px; margin-bottom: 28px; box-shadow: var(--shadow-sm); }
+.tabs-bar button { padding: 9px 18px; font-size: 13.5px; font-weight: 600; color: var(--text-tertiary); border-radius: 9px; transition: all 0.18s; }
+.tabs-bar button.on { background: var(--navy-800); color: #fff; }
+
+/* ===== WALLET HERO ===== */
+.wallet-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; }
+.wallet-card {
+  background: linear-gradient(135deg, #0c163b 0%, #0f1c4d 50%, #1e2a6d 100%);
+  color: #fff; border-radius: 22px; padding: 28px;
+  position: relative; overflow: hidden;
+  box-shadow: var(--shadow-xl);
+}
+.wallet-card::before {
+  content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,169,97,0.25) 0%, transparent 70%);
+}
+.wallet-card::after {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask: radial-gradient(ellipse at top right, #000 0%, transparent 70%);
+  mask: radial-gradient(ellipse at top right, #000 0%, transparent 70%);
+  pointer-events: none;
+}
+.wallet-card .top { position: relative; display: flex; justify-content: space-between; align-items: flex-start; }
+.wallet-card .lbl { font-size: 11.5px; color: var(--on-dark-2); letter-spacing: 0.10em; text-transform: uppercase; font-weight: 600; }
+.wallet-card .bal { font-size: 48px; font-weight: 800; letter-spacing: -0.035em; margin-top: 6px; font-feature-settings: "tnum"; }
+.wallet-card .bal .cur { font-size: 28px; vertical-align: top; margin-right: 4px; color: var(--gold-400); }
+.wallet-card .delta { color: #4ade80; font-size: 13px; margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; }
+.wallet-card .chip-row { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; position: relative; }
+.wallet-card .chip {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); padding: 4px 10px;
+  border-radius: 999px; font-size: 11.5px; color: var(--on-dark-1); display: inline-flex; gap: 6px; align-items: center;
+}
+.wallet-card .actions { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 24px; }
+.wallet-card .actions button {
+  height: 50px; padding: 0 14px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+  color: #fff; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; justify-content: center;
+  transition: background 0.18s, transform 0.18s;
+}
+.wallet-card .actions button:hover { background: rgba(255,255,255,0.14); transform: translateY(-1px); }
+.wallet-card .actions .primary { background: linear-gradient(180deg, var(--gold-400), var(--gold-500)); color: var(--navy-900); border: 0; }
+.wallet-card .actions .primary:hover { background: linear-gradient(180deg, var(--gold-300), var(--gold-400)); }
+.wallet-card .card-num { position: relative; margin-top: 26px; font-family: ui-monospace, monospace; font-size: 13px; letter-spacing: 0.10em; color: var(--on-dark-2); }
+.wallet-card .card-num b { color: #fff; font-weight: 700; letter-spacing: 0.20em; }
+
+/* Token side panel */
+.token-card {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: 18px; padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+.token-card h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; margin: 0 0 4px; }
+.token-card .sub { font-size: 12px; color: var(--text-tertiary); margin-bottom: 18px; }
+.token-balance {
+  display: flex; gap: 14px; align-items: center; padding: 16px;
+  background: linear-gradient(135deg, rgba(201,169,97,0.12), rgba(201,169,97,0.04));
+  border: 1px solid rgba(201,169,97,0.25); border-radius: 14px;
+  margin-bottom: 14px;
+}
+.token-balance .coin {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+  display: grid; place-items: center; color: var(--navy-900); font-weight: 800; font-size: 18px;
+  box-shadow: 0 10px 24px rgba(201,169,97,0.30), inset 0 0 0 2px rgba(255,255,255,0.20);
+  flex-shrink: 0;
+}
+.token-balance .num { font-size: 28px; font-weight: 800; letter-spacing: -0.025em; line-height: 1; }
+.token-balance .nm { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.token-rate { font-size: 11.5px; color: var(--text-tertiary); margin-bottom: 10px; }
+.token-rate b { color: var(--text-primary); font-weight: 700; }
+.token-buy-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.token-buy-row button { padding: 9px 6px; border: 1px solid var(--border-primary); border-radius: 10px; font-size: 12px; font-weight: 600; transition: all 0.18s; }
+.token-buy-row button:hover, .token-buy-row button.on { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
+.token-buy-row .pop { position: relative; }
+.token-buy-row .pop::after { content: "Save 18%"; position: absolute; top: -8px; right: -4px; background: var(--gold-500); color: #fff; font-size: 9px; padding: 2px 5px; border-radius: 4px; font-weight: 700; letter-spacing: 0.04em; }
+
+.btn-fill-d {
+  width: 100%; height: 46px; border-radius: 11px; background: var(--navy-800); color: #fff;
+  font-size: 13.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform 0.18s;
+}
+.btn-fill-d:hover { transform: translateY(-1px); }
+
+/* ===== PAYMENT METHODS ===== */
+.method-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+.method-card {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: 14px; padding: 18px;
+  position: relative; transition: all 0.2s;
+}
+.method-card:hover { box-shadow: var(--shadow-md); }
+.method-card.default { border-color: var(--royal-600); }
+.method-card.default::before { content: "DEFAULT"; position: absolute; top: 14px; right: 14px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; background: var(--royal-600); color: #fff; padding: 3px 7px; border-radius: 4px; }
+.method-card .row { display: flex; gap: 12px; align-items: center; }
+.method-card .logo-tile {
+  width: 48px; height: 32px; border-radius: 6px; display: grid; place-items: center; font-weight: 800; font-size: 13px; letter-spacing: -0.02em;
+}
+.method-card .logo-tile.upi { background: linear-gradient(135deg, #5f259f, #841a96); color: #fff; }
+.method-card .logo-tile.visa { background: #1a1f71; color: #f7b614; font-style: italic; }
+.method-card .logo-tile.mc { background: #fff; color: #fff; position: relative; border: 1px solid var(--border-primary); overflow: hidden; }
+.method-card .logo-tile.mc::before { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #eb001b; left: 8px; }
+.method-card .logo-tile.mc::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #f79e1b; right: 8px; mix-blend-mode: multiply; }
+.method-card .info .n { font-size: 13.5px; font-weight: 600; }
+.method-card .info .s { font-size: 11.5px; color: var(--text-tertiary); margin-top: 2px; }
+.method-card .actions { display: flex; gap: 12px; margin-top: 14px; font-size: 12px; }
+.method-card .actions button { color: var(--royal-600); font-weight: 600; }
+.method-card .actions button.del { color: var(--red-500); margin-left: auto; }
+
+.add-method {
+  border: 1.5px dashed var(--border-primary); border-radius: 14px; padding: 18px; text-align: center;
+  background: transparent; color: var(--text-tertiary); font-size: 13.5px; font-weight: 600;
+  transition: all 0.18s; cursor: pointer;
+}
+.add-method:hover { background: rgba(15,28,77,0.04); border-color: var(--royal-600); color: var(--royal-600); }
+
+/* ===== SUBSCRIPTION PLANS ===== */
+.plans-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 28px; }
+.plan {
+  background: #fff; border: 1.5px solid var(--border-primary); border-radius: 22px; padding: 26px;
+  position: relative; transition: all 0.25s; display: flex; flex-direction: column;
+}
+.plan:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.plan.featured { border-color: var(--gold-500); background: linear-gradient(180deg, #fff 0%, #fffbf2 100%); }
+.plan.featured::before { content: "MOST POPULAR"; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, var(--gold-400), var(--gold-500)); color: var(--navy-900); font-size: 10.5px; font-weight: 700; padding: 5px 14px; border-radius: 999px; letter-spacing: 0.10em; }
+.plan-head .nm { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-tertiary); }
+.plan-head h3 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02em; }
+.plan-head .desc { font-size: 12.5px; color: var(--text-tertiary); line-height: 1.5; }
+.plan .price { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; margin: 18px 0 0; font-feature-settings: "tnum"; }
+.plan .price .pf { font-size: 22px; font-weight: 700; color: var(--text-tertiary); }
+.plan .price small { font-size: 13px; font-weight: 500; color: var(--text-tertiary); }
+.plan .billed { font-size: 11.5px; color: var(--text-tertiary); margin-top: 2px; }
+.plan ul { list-style: none; padding: 0; margin: 22px 0; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+.plan ul li { font-size: 13px; color: var(--text-primary); display: flex; gap: 8px; align-items: flex-start; line-height: 1.4; }
+.plan ul li::before { content: "✓"; color: #16a34a; font-weight: 800; font-size: 13px; width: 18px; height: 18px; border-radius: 50%; background: rgba(34,197,94,0.12); display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; }
+.plan ul li.dim { color: var(--text-muted); }
+.plan ul li.dim::before { content: "—"; color: var(--text-muted); background: var(--bg-secondary); }
+.plan button.cta {
+  width: 100%; height: 46px; border-radius: 11px;
+  font-size: 13.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform 0.18s, background 0.18s;
+}
+.plan button.cta:hover { transform: translateY(-1px); }
+.plan .cta.outline { background: #fff; color: var(--text-primary); border: 1.5px solid var(--text-primary); }
+.plan .cta.outline:hover { background: var(--text-primary); color: #fff; }
+.plan .cta.fill { background: var(--navy-800); color: #fff; }
+.plan .cta.gold { background: linear-gradient(180deg, var(--gold-400), var(--gold-500)); color: var(--navy-900); }
+
+/* Billing cycle toggle */
+.billing-toggle { display: inline-flex; background: #fff; border: 1px solid var(--border-primary); border-radius: 999px; padding: 4px; margin-bottom: 22px; box-shadow: var(--shadow-sm); }
+.billing-toggle button { padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--text-tertiary); transition: all 0.18s; }
+.billing-toggle button.on { background: var(--navy-800); color: #fff; }
+.billing-toggle button .sale { background: rgba(74,222,128,0.18); color: #15803d; font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-left: 6px; font-weight: 700; }
+.billing-toggle button.on .sale { background: rgba(255,255,255,0.20); color: #fff; }
+
+/* ===== INVOICES TABLE ===== */
+.invoice-card {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: 16px; overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.ic-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--border-primary); }
+.ic-head h2 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+.ic-head .filters { display: flex; gap: 8px; }
+.ic-head .filters .f { padding: 6px 12px; font-size: 12px; border: 1px solid var(--border-primary); border-radius: 8px; background: var(--bg-secondary); }
+
+.tx-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.tx-table th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-tertiary); text-align: left; padding: 10px 12px; font-weight: 600; border-bottom: 1px solid var(--border-primary); }
+.tx-table td { padding: 14px 12px; border-bottom: 1px solid var(--border-secondary); font-size: 13px; vertical-align: middle; }
+.tx-table tr:last-child td { border-bottom: 0; }
+.tx-table tr:hover td { background: var(--bg-secondary); }
+.tx-table .dt { color: var(--text-tertiary); font-size: 12.5px; }
+.tx-table .desc { font-weight: 600; }
+.tx-table .desc .sub { font-weight: 500; color: var(--text-tertiary); font-size: 11.5px; display: block; margin-top: 2px; }
+.tx-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+.tx-status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.tx-status.paid { background: rgba(34,197,94,0.10); color: #15803d; }
+.tx-status.refund { background: rgba(59,108,242,0.10); color: var(--royal-600); }
+.tx-status.pending { background: rgba(201,169,97,0.14); color: #8c6f2a; }
+.tx-amt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tx-amt.minus { color: var(--text-tertiary); }
+
+@media (max-width: 980px) {
+  .wallet-grid, .method-grid, .plans-grid { grid-template-columns: 1fr; }
+  .plans-grid { gap: 14px; }
+  .plan.featured { transform: scale(1); }
+  .wallet-card .actions { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body data-screen-label="Wallet">
+
+<div class="nav-wrap">
+  <div class="container nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V7l8-4z"/></svg></span>
+      Lawyer Sathi
+    </a>
+    <a class="back-link" href="user-dashboard.html">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+      Back to dashboard
+    </a>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <span class="chip"><span class="dot"></span>All systems normal</span>
+    </div>
+  </div>
+</div>
+
+<div class="container page">
+
+  <div class="page-head">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>Billing</span>
+      <h1>Wallet & subscription</h1>
+      <p class="sub">One-tap reload, transparent pricing, and weekly receipts you can hand to your CA.</p>
+    </div>
+  </div>
+
+  <div class="tabs-bar">
+    <button class="on">Overview</button>
+    <button>Plans</button>
+    <button>Methods</button>
+    <button>Invoices</button>
+    <button>Tax</button>
+  </div>
+
+  <!-- WALLET HERO -->
+  <div class="wallet-grid">
+    <div class="wallet-card">
+      <div class="top">
+        <div>
+          <div class="lbl">Lawyer Sathi balance</div>
+          <div class="bal"><span class="cur">₹</span>2,840<span style="font-size:24px; color:var(--on-dark-2); font-weight:600; letter-spacing:0;">.00</span></div>
+          <div class="delta">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+            ₹1,200 added · 12 May
+          </div>
+        </div>
+        <div style="text-align: right;">
+          <div class="lbl">Account</div>
+          <div style="font-size: 13px; font-weight: 600; margin-top: 2px;">Priya Mehta</div>
+          <div style="font-size: 11.5px; color: var(--on-dark-2); margin-top: 1px;">User · since Mar 2025</div>
+        </div>
+      </div>
+      <div class="chip-row">
+        <span class="chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.6h8l-6.5 4.8 2.5 7.6L12 17.3 5.4 22l2.5-7.6L1.4 9.6h8z"/></svg>
+          Sathi Plus · expires 18 Jun
+        </span>
+        <span class="chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+          Auto-reload on
+        </span>
+      </div>
+      <div class="actions">
+        <button class="primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+          Add money
+        </button>
+        <button>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+          Send to lawyer
+        </button>
+        <button>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          Statement
+        </button>
+      </div>
+      <div class="card-num"><b>LS · 4421</b> · linked HDFC •••• 8821</div>
+    </div>
+
+    <div class="token-card">
+      <h3>Sathi Tokens</h3>
+      <div class="sub">Use tokens to pay for SOS retainers — cheaper than cash, expire never.</div>
+
+      <div class="token-balance">
+        <div class="coin">S</div>
+        <div style="flex: 1;">
+          <div class="num">1,840</div>
+          <div class="nm">≈ ₹1,840 in legal credit</div>
+        </div>
+        <div style="font-size: 11px; color: var(--text-tertiary); text-align: right;">
+          <div>Used this month</div>
+          <div style="color: var(--text-primary); font-weight: 700; font-size: 13px;">320</div>
+        </div>
+      </div>
+
+      <div class="token-rate">1 token = <b>₹1</b> at SOS · <b>₹0.85</b> with Plus · <b>₹0.70</b> with Pro</div>
+
+      <div class="token-buy-row">
+        <button>500</button>
+        <button class="on pop">2,000</button>
+        <button>5,000</button>
+      </div>
+
+      <button class="btn-fill-d">
+        Buy 2,000 tokens · ₹1,640
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- PAYMENT METHODS -->
+  <div style="display: flex; justify-content: space-between; align-items: end; margin: 36px 0 16px;">
+    <div>
+      <h2 style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0;">Payment methods</h2>
+      <p style="font-size: 13px; color: var(--text-tertiary); margin: 4px 0 0;">UPI, cards, and wallets. Charges are only ever debited after a consultation completes.</p>
+    </div>
+    <button class="btn btn-ghost btn-sm">+ Add method</button>
+  </div>
+  <div class="method-grid">
+    <div class="method-card default">
+      <div class="row">
+        <div class="logo-tile upi">UPI</div>
+        <div class="info">
+          <div class="n">priya@hdfcbank</div>
+          <div class="s">HDFC Bank · Verified</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button>Edit</button>
+        <button>Set limits</button>
+      </div>
+    </div>
+    <div class="method-card">
+      <div class="row">
+        <div class="logo-tile visa">VISA</div>
+        <div class="info">
+          <div class="n">•••• •••• •••• 8821</div>
+          <div class="s">HDFC · expires 04/28</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button>Make default</button>
+        <button class="del">Remove</button>
+      </div>
+    </div>
+    <div class="method-card">
+      <div class="row">
+        <div class="logo-tile mc"></div>
+        <div class="info">
+          <div class="n">•••• •••• •••• 4419</div>
+          <div class="s">Axis Bank · expires 11/26</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button>Make default</button>
+        <button class="del">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBSCRIPTION PLANS -->
+  <div style="text-align: center; margin: 40px 0 28px;">
+    <span class="eyebrow"><span class="dot"></span>Plans</span>
+    <h2 style="font-size: 30px; font-weight: 700; letter-spacing: -0.025em; margin: 8px 0 8px;">Pick your level of protection.</h2>
+    <p style="font-size: 14.5px; color: var(--text-tertiary); max-width: 580px; margin: 0 auto 18px;">Free is enough for most people most days. Plus and Pro give you priority routing on the day you need it most.</p>
+    <div class="billing-toggle">
+      <button>Monthly</button>
+      <button class="on">Annual <span class="sale">−20%</span></button>
+    </div>
+  </div>
+
+  <div class="plans-grid">
+    <div class="plan">
+      <div class="plan-head">
+        <div class="nm">Free</div>
+        <h3>Basic protection</h3>
+        <div class="desc">For everyone. SOS works the day you install — no card required.</div>
+      </div>
+      <div class="price"><span class="pf">₹</span>0<small> forever</small></div>
+      <div class="billed">No card required</div>
+      <ul>
+        <li>SOS button · 24×7</li>
+        <li>1 free SOS / month</li>
+        <li>Evidence Vault · 500 MB</li>
+        <li>Encrypted chat with lawyer</li>
+        <li>Match in &lt; 60 seconds</li>
+        <li class="dim">Priority routing</li>
+        <li class="dim">Featured lawyers</li>
+        <li class="dim">Annual case review</li>
+      </ul>
+      <button class="cta outline">Current plan</button>
+    </div>
+
+    <div class="plan featured">
+      <div class="plan-head">
+        <div class="nm">Sathi Plus</div>
+        <h3>Always-on protection</h3>
+        <div class="desc">For people who want priority access and unlimited SOS — at half the price of one lawyer visit.</div>
+      </div>
+      <div class="price"><span class="pf">₹</span>199<small>/mo · ₹1,990 yearly</small></div>
+      <div class="billed">Billed annually · save ₹398</div>
+      <ul>
+        <li>Everything in Basic</li>
+        <li><b>Unlimited SOS</b> · no per-call charge</li>
+        <li>Match in &lt; 30 seconds</li>
+        <li>Evidence Vault · 10 GB</li>
+        <li>Priority routing in your city</li>
+        <li>15% off all token packs</li>
+        <li>Family plan: 3 members</li>
+        <li class="dim">Dedicated annual case review</li>
+      </ul>
+      <button class="cta gold">
+        Upgrade to Plus
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="plan">
+      <div class="plan-head">
+        <div class="nm">Sathi Pro</div>
+        <h3>For families & SMBs</h3>
+        <div class="desc">For households and small businesses with ongoing legal needs. Priority lawyer pool.</div>
+      </div>
+      <div class="price"><span class="pf">₹</span>799<small>/mo · ₹7,990 yearly</small></div>
+      <div class="billed">Billed annually · save ₹1,598</div>
+      <ul>
+        <li>Everything in Plus</li>
+        <li>Unlimited Evidence Vault</li>
+        <li>Featured top-rated lawyers</li>
+        <li>2 free 60-min consults / month</li>
+        <li>Annual case review with senior advocate</li>
+        <li>Document drafting · 5 / month</li>
+        <li>Family plan: 8 members</li>
+        <li>30% off all token packs</li>
+      </ul>
+      <button class="cta fill">
+        Upgrade to Pro
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- INVOICES -->
+  <div class="invoice-card">
+    <div class="ic-head">
+      <div>
+        <h2>Recent transactions</h2>
+        <div style="font-size: 12.5px; color: var(--text-tertiary); margin-top: 2px;">All GST-compliant. Downloadable PDF invoices.</div>
+      </div>
+      <div class="filters">
+        <span class="f">Last 30 days ▾</span>
+        <button class="btn btn-ghost btn-sm">Export CSV</button>
+      </div>
+    </div>
+    <table class="tx-table">
+      <thead>
+        <tr>
+          <th style="padding-left: 22px;">Date</th>
+          <th>Description</th>
+          <th>Method</th>
+          <th>Status</th>
+          <th style="text-align: right; padding-right: 22px;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding-left: 22px;" class="dt">19 May, 21:42</td>
+          <td><div class="desc">SOS call · Adv. A. Sharma <span class="sub">Section 41A · Connaught Place · 15 min</span></div></td>
+          <td>UPI · HDFC</td>
+          <td><span class="tx-status paid">Paid</span></td>
+          <td class="tx-amt minus" style="padding-right: 22px;">−₹800</td>
+        </tr>
+        <tr>
+          <td style="padding-left: 22px;" class="dt">12 May, 14:20</td>
+          <td><div class="desc">Wallet reload <span class="sub">Manual top-up</span></div></td>
+          <td>Card · VISA 8821</td>
+          <td><span class="tx-status paid">Credited</span></td>
+          <td class="tx-amt" style="padding-right: 22px;">+₹1,200</td>
+        </tr>
+        <tr>
+          <td style="padding-left: 22px;" class="dt">10 May, 09:15</td>
+          <td><div class="desc">UPI fraud recovery · Adv. V. Reddy <span class="sub">Cyber · 30 min video consult</span></div></td>
+          <td>Wallet</td>
+          <td><span class="tx-status paid">Paid</span></td>
+          <td class="tx-amt minus" style="padding-right: 22px;">−₹1,800</td>
+        </tr>
+        <tr>
+          <td style="padding-left: 22px;" class="dt">04 May, 23:08</td>
+          <td><div class="desc">Lease termination notice · Adv. M. Patel <span class="sub">Family · 60 min</span></div></td>
+          <td>Wallet</td>
+          <td><span class="tx-status refund">Refunded</span></td>
+          <td class="tx-amt" style="padding-right: 22px;">+₹3,200</td>
+        </tr>
+        <tr>
+          <td style="padding-left: 22px;" class="dt">01 May, 00:01</td>
+          <td><div class="desc">Sathi Plus subscription <span class="sub">Annual · ₹1,990</span></div></td>
+          <td>UPI · HDFC</td>
+          <td><span class="tx-status paid">Paid</span></td>
+          <td class="tx-amt minus" style="padding-right: 22px;">−₹1,990</td>
+        </tr>
+        <tr>
+          <td style="padding-left: 22px;" class="dt">28 Apr, 18:42</td>
+          <td><div class="desc">Token purchase · 2,000 Sathi Tokens <span class="sub">15% Plus discount applied</span></div></td>
+          <td>UPI · HDFC</td>
+          <td><span class="tx-status paid">Paid</span></td>
+          <td class="tx-amt minus" style="padding-right: 22px;">−₹1,700</td>
+        </tr>
+        <tr>
+          <td style="padding-left: 22px;" class="dt">22 Apr, 12:10</td>
+          <td><div class="desc">SOS call · Adv. A. Sharma <span class="sub">Free SOS credit applied</span></div></td>
+          <td>Wallet</td>
+          <td><span class="tx-status paid">Free</span></td>
+          <td class="tx-amt minus" style="padding-right: 22px;">−₹0</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+// Tabs
+document.querySelectorAll('.tabs-bar button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs-bar button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+  });
+});
+// Billing toggle
+document.querySelectorAll('.billing-toggle button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.billing-toggle button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+  });
+});
+// Token buy
+document.querySelectorAll('.token-buy-row button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.token-buy-row button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+  });
+});
+</script>
+
+</body>
+</html>
+

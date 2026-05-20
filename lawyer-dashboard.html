@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lawyer Sathi — Lawyer Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<style>
+body { background: var(--bg-secondary); }
+
+.app { display: grid; grid-template-columns: 252px 1fr; min-height: 100vh; }
+
+/* Sidebar */
+.sb {
+  background: linear-gradient(180deg, #0a1437 0%, #060d24 100%);
+  color: var(--on-dark-1); padding: 24px 16px; display: flex; flex-direction: column; gap: 18px;
+  border-right: 1px solid rgba(255,255,255,0.04);
+}
+.sb .brand { display: flex; gap: 10px; align-items: center; font-weight: 700; padding: 4px 8px; }
+.sb .brand-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--gold-500); display: grid; place-items: center; color: var(--navy-900); }
+.sb .brand-mark svg { width: 16px; height: 16px; }
+.sb .role { font-size: 11px; color: var(--gold-400); font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase; padding: 0 8px; }
+
+.sb .nav { display: flex; flex-direction: column; gap: 2px; }
+.sb .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: var(--on-dark-2); cursor: pointer; transition: background 0.15s; }
+.sb .nav-item:hover { background: rgba(255,255,255,0.04); color: #fff; }
+.sb .nav-item.active { background: rgba(255,255,255,0.08); color: #fff; }
+.sb .nav-item .ic { width: 18px; height: 18px; display: grid; place-items: center; }
+.sb .nav-item .badge { margin-left: auto; background: var(--red-500); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+.sb .group-label { font-size: 10.5px; color: var(--on-dark-3); letter-spacing: 0.12em; text-transform: uppercase; padding: 12px 12px 4px; font-weight: 600; }
+
+.sb .user {
+  margin-top: auto; padding: 12px; background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 14px;
+  display: flex; gap: 10px; align-items: center;
+}
+.sb .user .av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--royal-400), var(--royal-600)); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
+.sb .user .n { font-size: 13px; font-weight: 600; line-height: 1.2; }
+.sb .user .s { font-size: 11px; color: var(--on-dark-2); display: inline-flex; gap: 5px; align-items: center; }
+.sb .user .s::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,0.20); }
+
+/* Main */
+.main { display: flex; flex-direction: column; min-width: 0; }
+
+/* Topbar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 32px; background: #fff; border-bottom: 1px solid var(--border-primary);
+  position: sticky; top: 0; z-index: 10;
+}
+.tb-left h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+.tb-left .crumb { font-size: 12px; color: var(--text-tertiary); margin-bottom: 2px; }
+.tb-right { display: flex; align-items: center; gap: 12px; }
+.search-box {
+  display: flex; align-items: center; gap: 8px; background: var(--bg-secondary); border: 1px solid var(--border-primary);
+  border-radius: 10px; padding: 8px 12px; width: 280px;
+}
+.search-box input { flex: 1; border: 0; outline: 0; font: inherit; background: transparent; font-size: 13.5px; color: var(--text-primary); }
+.search-box .kbd { background: #fff; border: 1px solid var(--border-primary); border-radius: 5px; padding: 1px 5px; font-size: 10.5px; color: var(--text-tertiary); font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace; }
+.icon-btn { width: 38px; height: 38px; border-radius: 10px; background: var(--bg-secondary); border: 1px solid var(--border-primary); display: grid; place-items: center; color: var(--text-secondary); position: relative; }
+.icon-btn .dot { position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--red-500); border: 2px solid #fff; }
+.avail-toggle { display: flex; gap: 10px; align-items: center; padding: 6px 14px 6px 8px; background: rgba(74,222,128,0.10); border: 1px solid rgba(34,197,94,0.25); border-radius: 999px; font-size: 13px; font-weight: 600; color: #15803d; }
+.avail-toggle .sw { width: 34px; height: 20px; border-radius: 999px; background: #16a34a; position: relative; }
+.avail-toggle .sw::after { content: ""; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+.avail-toggle.off { background: rgba(220,38,38,0.08); border-color: rgba(220,38,38,0.20); color: #b91c1c; }
+.avail-toggle.off .sw { background: #94a3b8; }
+.avail-toggle.off .sw::after { transform: translateX(-14px); }
+
+/* Content area */
+.content { padding: 28px 32px; flex: 1; overflow-y: auto; }
+.grid-2 { display: grid; grid-template-columns: 2fr 1.1fr; gap: 22px; align-items: start; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+
+/* KPI cards */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+.kpi {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: var(--r-lg); padding: 18px;
+  box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+}
+.kpi .lbl { font-size: 12px; color: var(--text-tertiary); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.kpi .lbl .ic { width: 26px; height: 26px; border-radius: 8px; background: var(--bg-secondary); color: var(--royal-600); display: grid; place-items: center; border: 1px solid var(--border-primary); }
+.kpi .v { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; margin-top: 10px; font-feature-settings: "tnum"; }
+.kpi .d { font-size: 12px; margin-top: 4px; }
+.kpi .d.up { color: #15803d; }
+.kpi .d.down { color: #b91c1c; }
+.kpi.dark { background: linear-gradient(160deg, #0a1437 0%, #0f1c4d 100%); color: #fff; border-color: rgba(255,255,255,0.08); }
+.kpi.dark .lbl { color: var(--on-dark-2); }
+.kpi.dark .lbl .ic { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.10); color: var(--gold-400); }
+
+/* Card section */
+.card-section {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.cs-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 18px 22px;
+  border-bottom: 1px solid var(--border-primary);
+}
+.cs-head h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; margin: 0; display: flex; align-items: center; gap: 10px; }
+.cs-head .live-pill { display: inline-flex; gap: 6px; align-items: center; background: rgba(217,33,33,0.10); color: var(--red-600); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em; }
+.cs-head .live-pill .d { width: 6px; height: 6px; border-radius: 50%; background: var(--red-500); animation: recordingDot 1s infinite; }
+.cs-head .tabs { display: flex; gap: 4px; background: var(--bg-secondary); border-radius: 8px; padding: 3px; }
+.cs-head .tabs button { font-size: 12px; padding: 6px 12px; border-radius: 6px; color: var(--text-tertiary); font-weight: 500; }
+.cs-head .tabs button.on { background: #fff; color: var(--text-primary); box-shadow: var(--shadow-sm); font-weight: 600; }
+.cs-body { padding: 18px 22px; }
+
+/* SOS request rows */
+.sos-row {
+  display: flex; gap: 14px; align-items: center; padding: 14px;
+  background: linear-gradient(90deg, rgba(217,33,33,0.04), transparent 60%);
+  border: 1px solid rgba(217,33,33,0.18); border-radius: 14px; margin-bottom: 10px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.sos-row:hover { transform: translateX(2px); }
+.sos-row .ic-stack { position: relative; flex-shrink: 0; }
+.sos-row .ic-stack .ring {
+  width: 50px; height: 50px; border-radius: 50%; background: rgba(217,33,33,0.10);
+  border: 2px solid rgba(217,33,33,0.30); color: var(--red-600);
+  display: grid; place-items: center; animation: pulseRing 1.8s infinite;
+}
+.sos-row .info { flex: 1; min-width: 0; }
+.sos-row .info .top { display: flex; gap: 10px; align-items: baseline; }
+.sos-row .info .n { font-size: 15px; font-weight: 700; }
+.sos-row .info .tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.06em; }
+.sos-row .info .tag.criminal { background: rgba(217,33,33,0.12); color: var(--red-600); }
+.sos-row .info .tag.cyber { background: rgba(30,64,175,0.10); color: var(--royal-600); }
+.sos-row .info .tag.family { background: rgba(217,119,87,0.12); color: #c2602a; }
+.sos-row .info .m { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; display: flex; gap: 12px; }
+.sos-row .info .m b { color: var(--text-primary); font-weight: 600; }
+.sos-row .actions { display: flex; gap: 8px; flex-shrink: 0; }
+.sos-row .actions button { height: 38px; padding: 0 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; }
+.sos-row .actions .accept { background: var(--navy-800); color: #fff; }
+.sos-row .actions .decline { background: var(--bg-secondary); border: 1px solid var(--border-primary); color: var(--text-secondary); }
+.sos-row .timer {
+  background: rgba(255,255,255,0.6); padding: 4px 8px; border-radius: 6px;
+  font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--red-600); font-weight: 700;
+}
+
+/* Cases table */
+.cases-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.cases-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-tertiary); text-align: left; padding: 10px 12px; font-weight: 600; border-bottom: 1px solid var(--border-primary); }
+.cases-table td { padding: 14px 12px; border-bottom: 1px solid var(--border-secondary); font-size: 13px; vertical-align: middle; }
+.cases-table tr:last-child td { border-bottom: 0; }
+.cases-table tr:hover td { background: var(--bg-secondary); }
+.cases-table .client { display: flex; gap: 10px; align-items: center; }
+.cases-table .client .av { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #4d6fff, #1e40af); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.cases-table .client .n { font-size: 13.5px; font-weight: 600; }
+.cases-table .client .id { font-size: 11px; color: var(--text-tertiary); }
+.status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+.status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status-pill.active { background: rgba(34,197,94,0.10); color: #15803d; }
+.status-pill.pending { background: rgba(201,169,97,0.14); color: #8c6f2a; }
+.status-pill.closed { background: var(--bg-secondary); color: var(--text-tertiary); }
+
+/* Earnings chart */
+.chart-wrap { position: relative; height: 220px; }
+.chart-grid { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(4, 1fr); }
+.chart-grid div { border-top: 1px dashed var(--border-primary); }
+.chart-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 14px; padding: 0 4px; }
+.chart-bars .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.chart-bars .bar {
+  width: 100%; max-width: 22px; background: linear-gradient(180deg, var(--royal-400), var(--royal-600));
+  border-radius: 6px 6px 2px 2px;
+  transition: opacity 0.2s;
+}
+.chart-bars .bar.gold { background: linear-gradient(180deg, var(--gold-400), var(--gold-500)); }
+.chart-bars .col:hover .bar { opacity: 0.85; }
+.chart-bars .l { font-size: 10.5px; color: var(--text-tertiary); font-weight: 500; }
+.chart-legend { display: flex; gap: 14px; margin-top: 14px; }
+.chart-legend .l { display: inline-flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--text-tertiary); }
+.chart-legend .l .sw { width: 10px; height: 10px; border-radius: 2px; }
+
+/* Availability schedule */
+.sched-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-secondary); font-size: 13px; }
+.sched-row:last-child { border-bottom: 0; }
+.sched-row .day { font-weight: 600; }
+.sched-row .hrs { color: var(--text-tertiary); font-size: 12.5px; }
+.sched-row .sw {
+  width: 36px; height: 20px; border-radius: 999px; background: #16a34a; position: relative; cursor: pointer;
+}
+.sched-row .sw::after { content: ""; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; }
+.sched-row.off .sw { background: #cbd5e1; }
+.sched-row.off .sw::after { transform: translateX(-14px); }
+
+/* Reviews */
+.review { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-secondary); }
+.review:last-child { border-bottom: 0; }
+.review .av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #4d6fff, #1e40af); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.review .info { flex: 1; min-width: 0; }
+.review .top { display: flex; justify-content: space-between; align-items: baseline; }
+.review .n { font-size: 13px; font-weight: 600; }
+.review .stars { color: var(--gold-500); font-size: 12px; }
+.review p { font-size: 12.5px; color: var(--text-secondary); margin: 4px 0 0; line-height: 1.5; }
+.review .when { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+
+/* Verified badge area */
+.verified-badge {
+  display: flex; gap: 14px; align-items: center; padding: 16px;
+  background: linear-gradient(135deg, rgba(201,169,97,0.10), rgba(201,169,97,0.04));
+  border: 1px solid rgba(201,169,97,0.30); border-radius: 14px;
+}
+.verified-badge .sh {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: linear-gradient(160deg, var(--gold-400), var(--gold-500));
+  display: grid; place-items: center; color: #fff; flex-shrink: 0;
+}
+.verified-badge .t { font-size: 13.5px; font-weight: 700; }
+.verified-badge .s { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+@media (max-width: 1100px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; }
+  .sb { display: none; }
+  .topbar { padding: 16px; flex-wrap: wrap; gap: 10px; }
+  .search-box { width: 100%; }
+  .content { padding: 18px; }
+}
+</style>
+</head>
+<body data-screen-label="Lawyer Dashboard">
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sb">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V7l8-4z"/></svg>
+      </span>
+      Lawyer Sathi
+    </div>
+    <div class="role">Lawyer Console</div>
+
+    <div class="group-label">Practice</div>
+    <div class="nav">
+      <div class="nav-item active">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+        Dashboard
+      </div>
+      <a class="nav-item" href="lawyer-sos-console.html" style="text-decoration:none;">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/></svg></span>
+        Live SOS Console
+        <span class="badge">5</span>
+      </a>
+      <div class="nav-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+        Cases
+      </div>
+      <div class="nav-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8 8 0 0 1-15 4L3 21l5.5-3a8 8 0 1 0 12.5-6.5z"/></svg></span>
+        Messages
+        <span class="badge" style="background:var(--gold-500); color:var(--navy-900);">5</span>
+      </div>
+      <div class="nav-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+        Calendar
+      </div>
+    </div>
+
+    <div class="group-label">Business</div>
+    <div class="nav">
+      <div class="nav-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+        Earnings
+      </div>
+      <div class="nav-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="3"/><path d="M15 13a3 3 0 1 0 0-6"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/></svg></span>
+        Clients
+      </div>
+      <div class="nav-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.6 7.6h8l-6.5 4.8 2.5 7.6L12 17.3 5.4 22l2.5-7.6L1.4 9.6h8z"/></svg></span>
+        Reviews
+      </div>
+      <div class="nav-item">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.36.16.62.5.8.91"/></svg></span>
+        Settings
+      </div>
+    </div>
+
+    <div class="user">
+      <div class="av">AS</div>
+      <div style="flex:1; min-width:0;">
+        <div class="n">Adv. Arjun Sharma</div>
+        <div class="s">Available · Bar Council</div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:6px; padding-top:4px; border-top: 1px solid rgba(255,255,255,0.06); margin-top: 4px; padding-top: 12px;">
+      <div style="font-size:9.5px; color: var(--on-dark-3); letter-spacing:0.12em; text-transform:uppercase; padding: 0 8px; font-weight: 600;">Demo · Switch role</div>
+      <a class="nav-item" href="index.html" style="text-decoration:none; font-size: 12px; padding: 7px 12px;">
+        <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>
+        Landing
+      </a>
+      <a class="nav-item" href="user-dashboard.html" style="text-decoration:none; font-size: 12px; padding: 7px 12px;">
+        <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9V19a2 2 0 0 1-2.2 2 19 19 0 0 1-8.3-3 19 19 0 0 1-6-6 19 19 0 0 1-3-8.3A2 2 0 0 1 4.5 2H7a2 2 0 0 1 2 1.7c.1 1.2.4 2.3.8 3.3a2 2 0 0 1-.5 2L8 10a16 16 0 0 0 6 6l1-1.3a2 2 0 0 1 2-.5c1 .4 2.1.7 3.3.8A2 2 0 0 1 22 16.9z"/></svg></span>
+        User app
+      </a>
+      <a class="nav-item" href="admin-panel.html" style="text-decoration:none; font-size: 12px; padding: 7px 12px;">
+        <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V7l8-4z"/></svg></span>
+        Admin
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="tb-left">
+        <div class="crumb"><a href="index.html" style="color:var(--text-tertiary);">Lawyer Sathi</a> · Lawyer Console</div>
+        <h1>Welcome back, Arjun</h1>
+      </div>
+      <div class="tb-right">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input placeholder="Search cases, clients, documents…" />
+          <span class="kbd">⌘K</span>
+        </div>
+        <div class="avail-toggle" id="availToggle">
+          <span class="sw"></span> Available
+        </div>
+        <button class="icon-btn"><span class="dot"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- KPIs -->
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="lbl">
+            <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+            This week earnings
+          </div>
+          <div class="v">₹84,200</div>
+          <div class="d up">↑ 12.4% vs last week</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">
+            <span class="ic" style="color:var(--red-500); background:rgba(239,59,59,0.08); border-color:rgba(239,59,59,0.18);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg></span>
+            SOS accepted (7d)
+          </div>
+          <div class="v">18</div>
+          <div class="d up">↑ 4 vs last week</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">
+            <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            Avg response time
+          </div>
+          <div class="v">22<span style="font-size:18px; color:var(--text-tertiary);">s</span></div>
+          <div class="d up">Top 5% in Delhi</div>
+        </div>
+        <div class="kpi dark">
+          <div class="lbl">
+            <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.6h8l-6.5 4.8 2.5 7.6L12 17.3 5.4 22l2.5-7.6L1.4 9.6h8z"/></svg></span>
+            Rating
+          </div>
+          <div class="v">4.9 <span style="color:var(--gold-400); font-size:22px;">★</span></div>
+          <div class="d" style="color:var(--on-dark-2);">214 reviews</div>
+        </div>
+      </div>
+
+      <!-- Main grid -->
+      <div class="grid-2">
+        <div style="display:flex; flex-direction:column; gap:22px;">
+
+          <!-- Incoming SOS -->
+          <div class="card-section">
+            <div class="cs-head">
+              <h2>Incoming SOS <span class="live-pill"><span class="d"></span>LIVE · 3 NEW</span></h2>
+              <div class="tabs">
+                <button class="on">Nearby</button>
+                <button>All India</button>
+                <button>Remote OK</button>
+              </div>
+            </div>
+            <div class="cs-body">
+              <div class="sos-row">
+                <div class="ic-stack">
+                  <div class="ring">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg>
+                  </div>
+                </div>
+                <div class="info">
+                  <div class="top">
+                    <span class="n">Priya Mehta</span>
+                    <span class="tag criminal">CRIMINAL · 41A</span>
+                    <span class="timer" id="t1">00:14</span>
+                  </div>
+                  <div class="m">
+                    <span><b>Connaught Place</b> · 2.1 km</span>
+                    <span>Hindi, English</span>
+                    <span>Detained · police station</span>
+                  </div>
+                </div>
+                <div class="actions">
+                  <button class="decline">Pass</button>
+                  <button class="accept" onclick="window.location.href='lawyer-sos-console.html'">Accept SOS →</button>
+                </div>
+              </div>
+              <div class="sos-row" style="background: linear-gradient(90deg, rgba(30,64,175,0.04), transparent 60%); border-color: rgba(30,64,175,0.18);">
+                <div class="ic-stack">
+                  <div class="ring" style="background:rgba(30,64,175,0.10); border-color:rgba(30,64,175,0.30); color:var(--royal-600);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg>
+                  </div>
+                </div>
+                <div class="info">
+                  <div class="top">
+                    <span class="n">Rohan Tiwari</span>
+                    <span class="tag cyber">CYBER · UPI</span>
+                    <span class="timer" id="t2" style="color:var(--royal-600);">00:32</span>
+                  </div>
+                  <div class="m">
+                    <span><b>Noida sec 62</b> · 4.4 km</span>
+                    <span>Hindi</span>
+                    <span>Fraud ₹1.2L · Lost OTP</span>
+                  </div>
+                </div>
+                <div class="actions">
+                  <button class="decline">Pass</button>
+                  <button class="accept">Accept SOS →</button>
+                </div>
+              </div>
+              <div class="sos-row" style="background: linear-gradient(90deg, rgba(217,119,87,0.05), transparent 60%); border-color: rgba(217,119,87,0.20);">
+                <div class="ic-stack">
+                  <div class="ring" style="background:rgba(217,119,87,0.10); border-color:rgba(217,119,87,0.30); color:#c2602a;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg>
+                  </div>
+                </div>
+                <div class="info">
+                  <div class="top">
+                    <span class="n">Sunita Devi</span>
+                    <span class="tag family">FAMILY · DV</span>
+                    <span class="timer" id="t3" style="color:#c2602a;">00:48</span>
+                  </div>
+                  <div class="m">
+                    <span><b>Karol Bagh</b> · 5.7 km</span>
+                    <span>Hindi</span>
+                    <span>Domestic abuse · safehouse needed</span>
+                  </div>
+                </div>
+                <div class="actions">
+                  <button class="decline">Pass</button>
+                  <button class="accept">Accept SOS →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active cases table -->
+          <div class="card-section">
+            <div class="cs-head">
+              <h2>Active cases</h2>
+              <div class="tabs">
+                <button class="on">All (7)</button>
+                <button>In progress</button>
+                <button>Pending</button>
+                <button>Closed</button>
+              </div>
+            </div>
+            <div class="cs-body" style="padding:0;">
+              <table class="cases-table">
+                <thead>
+                  <tr>
+                    <th style="padding-left:22px;">Client</th>
+                    <th>Case</th>
+                    <th>Next action</th>
+                    <th>Status</th>
+                    <th>Fee</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding-left:22px;">
+                      <div class="client">
+                        <div class="av">PM</div>
+                        <div><div class="n">Priya Mehta</div><div class="id">#CS-2614</div></div>
+                      </div>
+                    </td>
+                    <td>Section 41A · Criminal</td>
+                    <td>Police station visit · 20 May, 10:00</td>
+                    <td><span class="status-pill active">In progress</span></td>
+                    <td><b>₹18,000</b></td>
+                    <td><a href="#" style="color:var(--royal-600); font-weight:600; font-size:12.5px;">Open →</a></td>
+                  </tr>
+                  <tr>
+                    <td style="padding-left:22px;">
+                      <div class="client">
+                        <div class="av" style="background:linear-gradient(135deg,#f4a37a,#d97757);">RT</div>
+                        <div><div class="n">Rohan Tiwari</div><div class="id">#CS-2608</div></div>
+                      </div>
+                    </td>
+                    <td>UPI fraud recovery</td>
+                    <td>Submit bank complaint draft</td>
+                    <td><span class="status-pill pending">Pending docs</span></td>
+                    <td><b>₹12,000</b></td>
+                    <td><a href="#" style="color:var(--royal-600); font-weight:600; font-size:12.5px;">Open →</a></td>
+                  </tr>
+                  <tr>
+                    <td style="padding-left:22px;">
+                      <div class="client">
+                        <div class="av" style="background:linear-gradient(135deg,#34d399,#059669);">SD</div>
+                        <div><div class="n">Sunita Devi</div><div class="id">#CS-2601</div></div>
+                      </div>
+                    </td>
+                    <td>Domestic violence · PWDV Act</td>
+                    <td>Magistrate hearing · 22 May</td>
+                    <td><span class="status-pill active">In progress</span></td>
+                    <td><b>Pro bono</b></td>
+                    <td><a href="#" style="color:var(--royal-600); font-weight:600; font-size:12.5px;">Open →</a></td>
+                  </tr>
+                  <tr>
+                    <td style="padding-left:22px;">
+                      <div class="client">
+                        <div class="av" style="background:linear-gradient(135deg,#d4b97a,#c9a961); color:#0a1437;">AV</div>
+                        <div><div class="n">Anand Varma</div><div class="id">#CS-2595</div></div>
+                      </div>
+                    </td>
+                    <td>FIR drafting · Theft</td>
+                    <td>Client review</td>
+                    <td><span class="status-pill pending">Awaiting review</span></td>
+                    <td><b>₹8,500</b></td>
+                    <td><a href="#" style="color:var(--royal-600); font-weight:600; font-size:12.5px;">Open →</a></td>
+                  </tr>
+                  <tr>
+                    <td style="padding-left:22px;">
+                      <div class="client">
+                        <div class="av" style="background:linear-gradient(135deg,#a78bfa,#7c3aed);">NK</div>
+                        <div><div class="n">Neeraj Kumar</div><div class="id">#CS-2588</div></div>
+                      </div>
+                    </td>
+                    <td>Tenant eviction defense</td>
+                    <td>Court filing 25 May</td>
+                    <td><span class="status-pill active">In progress</span></td>
+                    <td><b>₹24,000</b></td>
+                    <td><a href="#" style="color:var(--royal-600); font-weight:600; font-size:12.5px;">Open →</a></td>
+                  </tr>
+                  <tr>
+                    <td style="padding-left:22px;">
+                      <div class="client">
+                        <div class="av">SK</div>
+                        <div><div class="n">Sneha Kapoor</div><div class="id">#CS-2570</div></div>
+                      </div>
+                    </td>
+                    <td>Workplace harassment · ICC</td>
+                    <td>Closed · settlement</td>
+                    <td><span class="status-pill closed">Closed</span></td>
+                    <td><b>₹35,000</b></td>
+                    <td><a href="#" style="color:var(--royal-600); font-weight:600; font-size:12.5px;">Open →</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Earnings -->
+          <div class="card-section">
+            <div class="cs-head">
+              <h2>Earnings · last 7 days</h2>
+              <div class="tabs">
+                <button>Day</button>
+                <button class="on">Week</button>
+                <button>Month</button>
+                <button>YTD</button>
+              </div>
+            </div>
+            <div class="cs-body">
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:14px; margin-bottom:18px;">
+                <div><div style="font-size:11px; color:var(--text-tertiary);">Total</div><div style="font-size:20px; font-weight:700; letter-spacing:-0.02em; margin-top:2px;">₹84,200</div></div>
+                <div><div style="font-size:11px; color:var(--text-tertiary);">SOS retainer</div><div style="font-size:20px; font-weight:700; letter-spacing:-0.02em; margin-top:2px;">₹52,000</div></div>
+                <div><div style="font-size:11px; color:var(--text-tertiary);">Casework</div><div style="font-size:20px; font-weight:700; letter-spacing:-0.02em; margin-top:2px;">₹32,200</div></div>
+                <div><div style="font-size:11px; color:var(--text-tertiary);">Next payout</div><div style="font-size:20px; font-weight:700; letter-spacing:-0.02em; margin-top:2px;">Fri</div></div>
+              </div>
+              <div class="chart-wrap">
+                <div class="chart-grid"><div></div><div></div><div></div><div></div></div>
+                <div class="chart-bars">
+                  <div class="col"><div class="bar" style="height:38%"></div><div class="bar gold" style="height:20%; margin-top:-4px; width: 60%;"></div><div class="l">Mon</div></div>
+                  <div class="col"><div class="bar" style="height:56%"></div><div class="bar gold" style="height:14%; margin-top:-4px; width: 60%;"></div><div class="l">Tue</div></div>
+                  <div class="col"><div class="bar" style="height:46%"></div><div class="bar gold" style="height:28%; margin-top:-4px; width: 60%;"></div><div class="l">Wed</div></div>
+                  <div class="col"><div class="bar" style="height:72%"></div><div class="bar gold" style="height:22%; margin-top:-4px; width: 60%;"></div><div class="l">Thu</div></div>
+                  <div class="col"><div class="bar" style="height:60%"></div><div class="bar gold" style="height:34%; margin-top:-4px; width: 60%;"></div><div class="l">Fri</div></div>
+                  <div class="col"><div class="bar" style="height:84%"></div><div class="bar gold" style="height:18%; margin-top:-4px; width: 60%;"></div><div class="l">Sat</div></div>
+                  <div class="col"><div class="bar" style="height:48%"></div><div class="bar gold" style="height:24%; margin-top:-4px; width: 60%;"></div><div class="l">Sun</div></div>
+                </div>
+              </div>
+              <div class="chart-legend">
+                <span class="l"><span class="sw" style="background:var(--royal-500);"></span>Casework</span>
+                <span class="l"><span class="sw" style="background:var(--gold-500);"></span>SOS retainer</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div style="display:flex; flex-direction:column; gap:22px;">
+
+          <div class="card-section">
+            <div class="cs-head">
+              <h2>Availability</h2>
+              <span style="font-size:11.5px; color:var(--text-tertiary);">Today: 09:00 → 21:00</span>
+            </div>
+            <div class="cs-body">
+              <div class="verified-badge" style="margin-bottom:16px;">
+                <div class="sh">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+                </div>
+                <div>
+                  <div class="t">Bar Council Verified</div>
+                  <div class="s">Delhi · D/12345/2014 · Renewed 18 Mar 2026</div>
+                </div>
+              </div>
+              <div>
+                <div class="sched-row"><span class="day">Monday</span><span class="hrs">09:00 → 21:00</span><span class="sw"></span></div>
+                <div class="sched-row"><span class="day">Tuesday</span><span class="hrs">09:00 → 21:00</span><span class="sw"></span></div>
+                <div class="sched-row"><span class="day">Wednesday</span><span class="hrs">09:00 → 21:00</span><span class="sw"></span></div>
+                <div class="sched-row"><span class="day">Thursday</span><span class="hrs">09:00 → 21:00</span><span class="sw"></span></div>
+                <div class="sched-row"><span class="day">Friday</span><span class="hrs">09:00 → 21:00</span><span class="sw"></span></div>
+                <div class="sched-row off"><span class="day">Saturday</span><span class="hrs">Off</span><span class="sw"></span></div>
+                <div class="sched-row"><span class="day">Sunday</span><span class="hrs">11:00 → 18:00</span><span class="sw"></span></div>
+              </div>
+              <button class="btn btn-ghost btn-sm" style="margin-top:14px; width:100%; justify-content:center;">Edit schedule</button>
+            </div>
+          </div>
+
+          <div class="card-section">
+            <div class="cs-head">
+              <h2>Recent reviews</h2>
+              <span style="font-size:11.5px; color:var(--text-tertiary);">4.9 · 214 reviews</span>
+            </div>
+            <div class="cs-body">
+              <div class="review">
+                <div class="av">PM</div>
+                <div class="info">
+                  <div class="top"><span class="n">Priya M.</span><span class="stars">★★★★★</span></div>
+                  <p>Got me through a 41A notice without panic. Calm, clear, fast. Worth every rupee.</p>
+                  <div class="when">2 days ago · Criminal</div>
+                </div>
+              </div>
+              <div class="review">
+                <div class="av" style="background:linear-gradient(135deg,#a78bfa,#7c3aed);">NK</div>
+                <div class="info">
+                  <div class="top"><span class="n">Neeraj K.</span><span class="stars">★★★★★</span></div>
+                  <p>Eviction defense filed on time. Excellent paperwork.</p>
+                  <div class="when">1 week ago · Property</div>
+                </div>
+              </div>
+              <div class="review">
+                <div class="av" style="background:linear-gradient(135deg,#34d399,#059669);">SK</div>
+                <div class="info">
+                  <div class="top"><span class="n">Sneha K.</span><span class="stars">★★★★☆</span></div>
+                  <p>Handled my workplace ICC matter discreetly. Recommend.</p>
+                  <div class="when">2 weeks ago · Workplace</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-section">
+            <div class="cs-head">
+              <h2>Today's schedule</h2>
+              <span style="font-size:11.5px; color:var(--text-tertiary);">Mon, 19 May</span>
+            </div>
+            <div class="cs-body">
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; gap:12px; padding:10px; background:var(--bg-secondary); border-radius:10px;">
+                  <div style="font-size:11px; color:var(--royal-600); font-weight:700; letter-spacing:0.06em; width:48px;">10:00<br><span style="color:var(--text-tertiary); font-weight:500;">11:00</span></div>
+                  <div style="flex:1;">
+                    <div style="font-size:13px; font-weight:600;">P. Mehta · 41A police station</div>
+                    <div style="font-size:11.5px; color:var(--text-tertiary); margin-top:2px;">Connaught Place PS · in-person</div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:12px; padding:10px; background:var(--bg-secondary); border-radius:10px;">
+                  <div style="font-size:11px; color:var(--royal-600); font-weight:700; letter-spacing:0.06em; width:48px;">14:00<br><span style="color:var(--text-tertiary); font-weight:500;">14:30</span></div>
+                  <div style="flex:1;">
+                    <div style="font-size:13px; font-weight:600;">R. Tiwari · UPI fraud consult</div>
+                    <div style="font-size:11.5px; color:var(--text-tertiary); margin-top:2px;">Video call · case #2608</div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:12px; padding:10px; background:var(--bg-secondary); border-radius:10px;">
+                  <div style="font-size:11px; color:var(--royal-600); font-weight:700; letter-spacing:0.06em; width:48px;">17:00<br><span style="color:var(--text-tertiary); font-weight:500;">18:00</span></div>
+                  <div style="flex:1;">
+                    <div style="font-size:13px; font-weight:600;">New SOS retainer window</div>
+                    <div style="font-size:11.5px; color:var(--text-tertiary); margin-top:2px;">Auto-accept on · max 2 requests</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+</div>
+
+<script>
+// Availability toggle
+const at = document.getElementById('availToggle');
+at.addEventListener('click', () => {
+  at.classList.toggle('off');
+  at.querySelector('span:last-child') || (at.lastChild.nodeType === 3 && (at.lastChild.textContent = at.classList.contains('off') ? ' Unavailable' : ' Available'));
+  // Find the text node and update
+  for (const node of at.childNodes) {
+    if (node.nodeType === 3) {
+      node.textContent = at.classList.contains('off') ? ' Unavailable' : ' Available';
+      break;
+    }
+  }
+});
+
+// SOS timers (count up)
+const timers = [
+  { id: 't1', t: 14, color: 'var(--red-600)' },
+  { id: 't2', t: 32, color: 'var(--royal-600)' },
+  { id: 't3', t: 48, color: '#c2602a' }
+];
+setInterval(() => {
+  timers.forEach(x => {
+    x.t = (x.t + 1) % 90;
+    const el = document.getElementById(x.id);
+    if (el) el.textContent = '00:' + String(x.t).padStart(2, '0');
+  });
+}, 1000);
+
+// Accept/Pass interactions
+document.querySelectorAll('.sos-row .actions button').forEach(b => {
+  b.addEventListener('click', e => {
+    const row = b.closest('.sos-row');
+    row.style.opacity = '0.5';
+    row.style.transform = 'translateX(20px)';
+    row.style.transition = 'all 0.4s ease';
+    setTimeout(() => row.remove(), 400);
+  });
+});
+
+// Schedule day toggle
+document.querySelectorAll('.sched-row .sw').forEach(sw => {
+  sw.addEventListener('click', () => {
+    const row = sw.closest('.sched-row');
+    row.classList.toggle('off');
+    const hrs = row.querySelector('.hrs');
+    if (row.classList.contains('off')) {
+      hrs.dataset.prev = hrs.textContent;
+      hrs.textContent = 'Off';
+    } else if (hrs.dataset.prev) {
+      hrs.textContent = hrs.dataset.prev;
+    }
+  });
+});
+
+// Nav items
+document.querySelectorAll('.sb .nav-item').forEach(n => {
+  n.addEventListener('click', () => {
+    document.querySelectorAll('.sb .nav-item').forEach(x => x.classList.remove('active'));
+    n.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>
+

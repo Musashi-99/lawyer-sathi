@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lawyer Sathi — Adv. Arjun Sharma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<style>
+body { background: var(--bg-secondary); }
+
+.nav-wrap { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,0.85); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(15,28,77,0.06); }
+.nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 16px; }
+.brand-mark { width: 28px; height: 28px; border-radius: 7px; background: var(--navy-800); display: grid; place-items: center; color: var(--gold-400); }
+.brand-mark svg { width: 15px; height: 15px; }
+.back-link { display: inline-flex; gap: 8px; align-items: center; color: var(--text-secondary); font-size: 13.5px; font-weight: 500; }
+.back-link:hover { color: var(--navy-800); }
+
+.page { padding: 32px 0 80px; }
+.layout { display: grid; grid-template-columns: 1.4fr 0.9fr; gap: 36px; margin-top: 22px; align-items: start; }
+
+/* Hero card */
+.hero-card {
+  background: linear-gradient(160deg, #0c163b 0%, #0f1c4d 100%);
+  color: #fff; border-radius: 22px; padding: 28px;
+  box-shadow: var(--shadow-xl); position: relative; overflow: hidden;
+}
+.hero-card::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(500px 300px at 100% 0%, rgba(201,169,97,0.12), transparent 70%),
+    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: cover, 56px 56px, 56px 56px;
+  pointer-events: none;
+  -webkit-mask: radial-gradient(ellipse at top right, #000 0%, transparent 70%);
+  mask: radial-gradient(ellipse at top right, #000 0%, transparent 70%);
+}
+.hero-card .row { position: relative; display: flex; gap: 20px; align-items: center; }
+.hero-card .av-big {
+  width: 92px; height: 92px; border-radius: 22px; background: linear-gradient(135deg, #4d6fff, #1e40af);
+  display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 28px;
+  border: 2px solid rgba(255,255,255,0.20); flex-shrink: 0; position: relative;
+  box-shadow: 0 18px 40px rgba(30,64,175,0.40);
+}
+.hero-card .av-big .vr {
+  position: absolute; right: -4px; bottom: -4px; width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(180deg, var(--gold-400), var(--gold-500)); color: var(--navy-900);
+  display: grid; place-items: center; border: 2px solid #0c163b; font-size: 13px; font-weight: 800;
+}
+.hero-card .info { flex: 1; min-width: 0; }
+.hero-card h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.1; }
+.hero-card .sub { font-size: 13.5px; color: var(--on-dark-2); margin-top: 6px; }
+.hero-card .badges { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.hero-card .badges .b {
+  display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em;
+}
+.b.gold { background: rgba(201,169,97,0.18); color: var(--gold-400); border: 1px solid rgba(201,169,97,0.30); }
+.b.green { background: rgba(74,222,128,0.14); color: #4ade80; border: 1px solid rgba(74,222,128,0.30); }
+.b.blue { background: rgba(59,108,242,0.14); color: var(--royal-300); border: 1px solid rgba(59,108,242,0.30); }
+
+.hero-stats { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.10); }
+.hero-stats .s { display: flex; flex-direction: column; gap: 2px; }
+.hero-stats .v { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.hero-stats .l { font-size: 11.5px; color: var(--on-dark-2); }
+.hero-stats .v .star { color: var(--gold-400); }
+
+/* Section card */
+.section-card {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: 18px;
+  box-shadow: var(--shadow-sm); margin-top: 18px; overflow: hidden;
+}
+.sc-head { padding: 18px 22px; border-bottom: 1px solid var(--border-primary); }
+.sc-head h2 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+.sc-head .sub { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.sc-body { padding: 22px; }
+
+.about p { font-size: 14px; line-height: 1.65; color: var(--text-secondary); margin: 0 0 12px; }
+.about p:last-child { margin-bottom: 0; }
+.about .quote {
+  margin-top: 14px; padding: 16px; background: var(--bg-secondary); border-left: 3px solid var(--gold-500); border-radius: 6px;
+  font-size: 13.5px; color: var(--text-primary); font-style: italic;
+}
+
+/* Specialty pills */
+.spec-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.spec-pill {
+  display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px;
+  background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 999px;
+  font-size: 13px; font-weight: 500; color: var(--text-secondary);
+}
+.spec-pill.primary { background: var(--navy-800); border-color: var(--navy-800); color: #fff; font-weight: 600; }
+.spec-pill .pct { font-size: 10.5px; color: var(--text-tertiary); font-weight: 600; }
+.spec-pill.primary .pct { color: rgba(255,255,255,0.65); }
+
+/* Stats bars */
+.bar-row { margin-bottom: 14px; }
+.bar-row .lbl { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
+.bar-row .lbl b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar-row .b { height: 8px; background: var(--bg-secondary); border-radius: 999px; overflow: hidden; }
+.bar-row .b i { display: block; height: 100%; border-radius: 999px; }
+.bar-row .b i.green { background: linear-gradient(90deg, #4ade80, #16a34a); }
+.bar-row .b i.gold { background: linear-gradient(90deg, var(--gold-400), var(--gold-500)); }
+.bar-row .b i.blue { background: linear-gradient(90deg, var(--royal-400), var(--royal-600)); }
+
+/* Reviews */
+.r-summary { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--border-primary); margin-bottom: 18px; }
+.r-summary .big { text-align: center; }
+.r-summary .big .v { font-size: 48px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.r-summary .big .stars { color: var(--gold-500); font-size: 14px; margin-top: 4px; letter-spacing: 0.08em; }
+.r-summary .big .count { font-size: 12px; color: var(--text-tertiary); margin-top: 4px; }
+.r-summary .breakdown { display: flex; flex-direction: column; gap: 6px; }
+.r-summary .breakdown .row { display: grid; grid-template-columns: 50px 1fr 30px; gap: 12px; align-items: center; font-size: 11.5px; color: var(--text-tertiary); }
+.r-summary .breakdown .row .b { height: 6px; background: var(--bg-secondary); border-radius: 999px; overflow: hidden; }
+.r-summary .breakdown .row .b i { display: block; height: 100%; background: var(--gold-500); border-radius: 999px; }
+
+.review-item { padding: 16px 0; border-bottom: 1px solid var(--border-secondary); display: flex; gap: 14px; }
+.review-item:last-child { border-bottom: 0; }
+.review-item .av { width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; color: #fff; font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+.review-item .info { flex: 1; min-width: 0; }
+.review-item .top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.review-item .n { font-size: 14px; font-weight: 600; display: inline-flex; gap: 8px; align-items: center; }
+.review-item .v { font-size: 10.5px; padding: 2px 7px; background: rgba(74,222,128,0.10); color: #15803d; border-radius: 5px; font-weight: 700; letter-spacing: 0.04em; }
+.review-item .stars { color: var(--gold-500); font-size: 13px; letter-spacing: 0.04em; }
+.review-item .when { font-size: 11.5px; color: var(--text-tertiary); }
+.review-item p { font-size: 13.5px; line-height: 1.55; color: var(--text-primary); margin: 8px 0 0; }
+.review-item .tag { display: inline-block; margin-top: 8px; font-size: 11.5px; color: var(--royal-600); font-weight: 600; }
+
+/* Credentials list */
+.cred-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.cred-list li { display: flex; gap: 14px; align-items: flex-start; }
+.cred-list .y {
+  background: var(--navy-800); color: var(--gold-400); padding: 6px 10px; border-radius: 8px;
+  font-size: 11px; font-weight: 700; flex-shrink: 0; min-width: 72px; text-align: center; letter-spacing: 0.04em;
+}
+.cred-list .info .t { font-size: 13.5px; font-weight: 600; }
+.cred-list .info .s { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+
+/* RIGHT COLUMN: booking */
+.book-card {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: 20px;
+  box-shadow: var(--shadow-lg); position: sticky; top: 88px; overflow: hidden;
+}
+.book-head { padding: 20px 22px 14px; border-bottom: 1px solid var(--border-primary); }
+.book-head .ts { font-size: 12px; color: var(--text-tertiary); display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
+.book-head .ts::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.18); }
+.book-head h3 { font-size: 18px; font-weight: 700; margin: 6px 0 0; letter-spacing: -0.015em; }
+
+.book-body { padding: 18px 22px; }
+.session-opt {
+  display: flex; gap: 14px; align-items: center; padding: 14px;
+  border: 1px solid var(--border-primary); border-radius: 14px; cursor: pointer;
+  transition: all 0.18s; margin-bottom: 8px;
+}
+.session-opt:hover { border-color: var(--royal-600); background: var(--bg-secondary); }
+.session-opt.on { border-color: var(--navy-800); background: rgba(15,28,77,0.04); }
+.session-opt .ic-c {
+  width: 44px; height: 44px; border-radius: 11px;
+  background: var(--bg-secondary); color: var(--royal-600); display: grid; place-items: center; flex-shrink: 0;
+  border: 1px solid var(--border-primary);
+}
+.session-opt.urgent .ic-c { background: rgba(239,59,59,0.10); color: var(--red-500); border-color: rgba(239,59,59,0.20); }
+.session-opt .t { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; display: inline-flex; gap: 8px; align-items: center; }
+.session-opt .s { font-size: 11.5px; color: var(--text-tertiary); margin-top: 2px; }
+.session-opt .price { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin-left: auto; font-variant-numeric: tabular-nums; }
+.session-opt .price small { color: var(--text-tertiary); font-weight: 500; font-size: 11px; }
+.session-opt.urgent .t .b { background: var(--red-500); color: #fff; font-size: 9.5px; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.06em; font-weight: 700; }
+
+.calendar-strip { margin-top: 16px; }
+.calendar-strip .lbl { font-size: 12px; color: var(--text-tertiary); margin-bottom: 8px; font-weight: 600; }
+.day-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.day-tile { padding: 8px 4px; border: 1px solid var(--border-primary); border-radius: 10px; text-align: center; cursor: pointer; transition: all 0.18s; }
+.day-tile:hover { border-color: var(--royal-600); }
+.day-tile.on { border-color: var(--navy-800); background: var(--navy-800); color: #fff; }
+.day-tile.disabled { color: var(--text-muted); border-color: var(--border-secondary); cursor: not-allowed; }
+.day-tile .d { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; }
+.day-tile .n { font-size: 17px; font-weight: 700; margin-top: 1px; }
+
+.slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+.slot { padding: 8px 6px; border: 1px solid var(--border-primary); border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; transition: all 0.18s; }
+.slot:hover { border-color: var(--royal-600); }
+.slot.on { border-color: var(--navy-800); background: var(--navy-800); color: #fff; }
+.slot.disabled { background: var(--bg-secondary); color: var(--text-muted); cursor: not-allowed; }
+
+.book-summary { padding: 16px 22px; background: var(--bg-secondary); border-top: 1px solid var(--border-primary); }
+.bs-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.bs-row.total { font-size: 16px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--border-primary); margin-top: 6px; }
+
+.cta-pair { padding: 14px 22px 22px; display: flex; flex-direction: column; gap: 8px; }
+.cta-pair button {
+  width: 100%; height: 52px; border-radius: 12px; font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: transform 0.18s;
+}
+.cta-pair button:hover { transform: translateY(-1px); }
+.btn-pri { background: var(--navy-800); color: #fff; }
+.btn-sos { background: linear-gradient(180deg, var(--red-500), var(--red-600)); color: #fff; box-shadow: 0 14px 30px rgba(217,33,33,0.35); }
+.btn-tertiary { background: #fff; color: var(--text-primary); border: 1px solid var(--border-primary); }
+
+.protect-pill {
+  margin: 12px 22px 0; padding: 10px 12px; background: rgba(74,222,128,0.06); border: 1px solid rgba(74,222,128,0.20);
+  border-radius: 10px; font-size: 11.5px; color: var(--text-secondary); display: flex; gap: 8px; align-items: flex-start;
+}
+.protect-pill svg { color: #16a34a; flex-shrink: 0; margin-top: 1px; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .book-card { position: relative; top: 0; }
+}
+</style>
+</head>
+<body data-screen-label="Lawyer Profile">
+
+<div class="nav-wrap">
+  <div class="container nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V7l8-4z"/></svg></span>
+      Lawyer Sathi
+    </a>
+    <a class="back-link" href="user-dashboard.html">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+      Back to find lawyers
+    </a>
+    <div style="display: flex; gap: 10px;">
+      <button class="btn btn-ghost btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        Save
+      </button>
+      <button class="btn btn-ghost btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+        Share
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container page">
+
+  <div class="layout">
+
+    <!-- LEFT COLUMN -->
+    <div>
+
+      <!-- HERO -->
+      <div class="hero-card">
+        <div class="row">
+          <div class="av-big">AS<span class="vr">✓</span></div>
+          <div class="info">
+            <h1>Adv. Arjun Sharma</h1>
+            <div class="sub">Senior Criminal Defense · Delhi NCR · 12 years in practice</div>
+            <div class="badges">
+              <span class="b gold">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V7l8-4z"/></svg>
+                BCI Verified
+              </span>
+              <span class="b green">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(74,222,128,0.20);"></span>
+                Available now
+              </span>
+              <span class="b blue">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                Avg response 22s
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="s"><span class="v">4.9 <span class="star">★</span></span><span class="l">214 reviews</span></div>
+          <div class="s"><span class="v">600+</span><span class="l">SOS handled</span></div>
+          <div class="s"><span class="v">94%</span><span class="l">Success rate</span></div>
+          <div class="s"><span class="v">2.1 km</span><span class="l">From your location</span></div>
+        </div>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="section-card about">
+        <div class="sc-head">
+          <h2>About Adv. Sharma</h2>
+          <div class="sub">Senior advocate · Tis Hazari, Saket District, Delhi HC</div>
+        </div>
+        <div class="sc-body">
+          <p>Arjun has practiced criminal defense in Delhi for 12 years, with a focus on Section 41A notices, anticipatory bail, and FIR defense. He's argued over 600 cases at the trial court level and is empanelled with Delhi HC.</p>
+          <p>His practice is built on speed and clarity — he believes most criminal complications start with a poorly drafted reply in the first hour. Lawyer Sathi gives him the tools to be there before that hour passes.</p>
+          <div class="quote">
+            "Most clients call me in panic at 11pm. My job is to give them a calm, written plan by midnight."
+          </div>
+        </div>
+      </div>
+
+      <!-- SPECIALTIES -->
+      <div class="section-card">
+        <div class="sc-head">
+          <h2>Specialties</h2>
+          <div class="sub">Primary practice areas weighted by win rate over last 24 months.</div>
+        </div>
+        <div class="sc-body">
+          <div class="spec-grid">
+            <span class="spec-pill primary">Criminal defense <span class="pct">96%</span></span>
+            <span class="spec-pill primary">Section 41A / FIR <span class="pct">94%</span></span>
+            <span class="spec-pill primary">Anticipatory bail <span class="pct">88%</span></span>
+            <span class="spec-pill">Constitutional</span>
+            <span class="spec-pill">Police misconduct</span>
+            <span class="spec-pill">White-collar</span>
+            <span class="spec-pill">Cyber criminal</span>
+            <span class="spec-pill">Bail applications</span>
+          </div>
+
+          <h3 style="font-size: 13px; font-weight: 700; margin: 22px 0 10px; letter-spacing: -0.005em;">Performance metrics</h3>
+          <div class="bar-row">
+            <div class="lbl"><span>Response time</span><b>22s (top 5% in Delhi)</b></div>
+            <div class="b"><i class="green" style="width: 96%"></i></div>
+          </div>
+          <div class="bar-row">
+            <div class="lbl"><span>Case success rate</span><b>94%</b></div>
+            <div class="b"><i class="green" style="width: 94%"></i></div>
+          </div>
+          <div class="bar-row">
+            <div class="lbl"><span>Client satisfaction</span><b>4.9 / 5.0</b></div>
+            <div class="b"><i class="gold" style="width: 98%"></i></div>
+          </div>
+          <div class="bar-row">
+            <div class="lbl"><span>Repeat clients</span><b>34%</b></div>
+            <div class="b"><i class="blue" style="width: 70%"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REVIEWS -->
+      <div class="section-card">
+        <div class="sc-head" style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h2>Client reviews</h2>
+            <div class="sub">All verified after-session.</div>
+          </div>
+          <button class="btn btn-ghost btn-sm">Sort: Most recent ▾</button>
+        </div>
+        <div class="sc-body">
+          <div class="r-summary">
+            <div class="big">
+              <div class="v">4.9</div>
+              <div class="stars">★★★★★</div>
+              <div class="count">214 reviews</div>
+            </div>
+            <div class="breakdown">
+              <div class="row"><span>5 ★</span><div class="b"><i style="width: 88%"></i></div><b>188</b></div>
+              <div class="row"><span>4 ★</span><div class="b"><i style="width: 8%"></i></div><b>18</b></div>
+              <div class="row"><span>3 ★</span><div class="b"><i style="width: 3%"></i></div><b>5</b></div>
+              <div class="row"><span>2 ★</span><div class="b"><i style="width: 1%"></i></div><b>2</b></div>
+              <div class="row"><span>1 ★</span><div class="b"><i style="width: 0.5%"></i></div><b>1</b></div>
+            </div>
+          </div>
+
+          <div class="review-item">
+            <div class="av" style="background: linear-gradient(135deg, #4d6fff, #1e40af);">PM</div>
+            <div class="info">
+              <div class="top">
+                <div>
+                  <div class="n">Priya M. <span class="v">VERIFIED</span></div>
+                  <div class="stars">★★★★★</div>
+                </div>
+                <div class="when">2 days ago</div>
+              </div>
+              <p>Got me through a 41A notice without panic. Calm, clear, fast. The 22-second response time isn't marketing — that's literally what happened at midnight. Worth every rupee.</p>
+              <span class="tag">Section 41A · Criminal defense</span>
+            </div>
+          </div>
+
+          <div class="review-item">
+            <div class="av" style="background: linear-gradient(135deg, #a78bfa, #7c3aed);">NK</div>
+            <div class="info">
+              <div class="top">
+                <div>
+                  <div class="n">Neeraj K. <span class="v">VERIFIED</span></div>
+                  <div class="stars">★★★★★</div>
+                </div>
+                <div class="when">1 week ago</div>
+              </div>
+              <p>Eviction defense filed on time, paperwork was meticulous. Followed up after the hearing to make sure I understood the outcome. Excellent communication.</p>
+              <span class="tag">Property · Tenancy</span>
+            </div>
+          </div>
+
+          <div class="review-item">
+            <div class="av" style="background: linear-gradient(135deg, #34d399, #059669);">SK</div>
+            <div class="info">
+              <div class="top">
+                <div>
+                  <div class="n">Sneha K. <span class="v">VERIFIED</span></div>
+                  <div class="stars">★★★★☆</div>
+                </div>
+                <div class="when">2 weeks ago</div>
+              </div>
+              <p>Handled my workplace ICC matter discreetly. Strategic in his advice. Would have liked a touch more proactive follow-up but overall recommend.</p>
+              <span class="tag">Workplace harassment</span>
+            </div>
+          </div>
+
+          <div class="review-item">
+            <div class="av" style="background: linear-gradient(135deg, #f4a37a, #d97757);">RT</div>
+            <div class="info">
+              <div class="top">
+                <div>
+                  <div class="n">Rohan T. <span class="v">VERIFIED</span></div>
+                  <div class="stars">★★★★★</div>
+                </div>
+                <div class="when">3 weeks ago</div>
+              </div>
+              <p>I called him during a UPI fraud — got a written game plan in 8 minutes flat. The bank complaint draft alone saved me a week of confusion. Trust this man with anything criminal.</p>
+              <span class="tag">Cyber-fraud</span>
+            </div>
+          </div>
+
+          <button class="btn btn-ghost btn-sm" style="margin-top: 14px; width: 100%; justify-content: center;">View all 214 reviews →</button>
+        </div>
+      </div>
+
+      <!-- CREDENTIALS -->
+      <div class="section-card">
+        <div class="sc-head">
+          <h2>Credentials</h2>
+        </div>
+        <div class="sc-body">
+          <ul class="cred-list">
+            <li>
+              <span class="y">BCI</span>
+              <div class="info">
+                <div class="t">Bar Council of India · Delhi</div>
+                <div class="s">Enrolment D/12345/2014 · Active · Last renewed 18 Mar 2026</div>
+              </div>
+            </li>
+            <li>
+              <span class="y">2012</span>
+              <div class="info">
+                <div class="t">LL.B. · Faculty of Law, University of Delhi</div>
+                <div class="s">Top 10% · Moot court — Best Speaker 2011</div>
+              </div>
+            </li>
+            <li>
+              <span class="y">2014</span>
+              <div class="info">
+                <div class="t">LL.M. (Criminal Law) · NLU Delhi</div>
+                <div class="s">Thesis: Procedural safeguards under Section 41A CrPC</div>
+              </div>
+            </li>
+            <li>
+              <span class="y">2014–18</span>
+              <div class="info">
+                <div class="t">Junior Associate · Karanjawala & Co.</div>
+                <div class="s">Criminal litigation team</div>
+              </div>
+            </li>
+            <li>
+              <span class="y">2018–</span>
+              <div class="info">
+                <div class="t">Founder · Sharma Chambers</div>
+                <div class="s">Independent practice · Delhi HC, Tis Hazari, Saket</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT — BOOKING -->
+    <div>
+      <div class="book-card">
+        <div class="book-head">
+          <span class="ts">Available right now · 09:00 → 21:00</span>
+          <h3>Book a consultation</h3>
+        </div>
+        <div class="book-body">
+          <div class="session-opt urgent on" data-price="800">
+            <div class="ic-c">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/></svg>
+            </div>
+            <div>
+              <div class="t">SOS call <span class="b">URGENT</span></div>
+              <div class="s">Connects in &lt; 30 seconds · 15 min</div>
+            </div>
+            <div class="price">₹800 <small>/15 min</small></div>
+          </div>
+          <div class="session-opt" data-price="1800">
+            <div class="ic-c"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/></svg></div>
+            <div>
+              <div class="t">Video consultation</div>
+              <div class="s">Scheduled · 30 min · recorded</div>
+            </div>
+            <div class="price">₹1,800 <small>/30 min</small></div>
+          </div>
+          <div class="session-opt" data-price="3200">
+            <div class="ic-c"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+            <div>
+              <div class="t">Deep consult + doc draft</div>
+              <div class="s">60 min · doc included</div>
+            </div>
+            <div class="price">₹3,200 <small>/60 min</small></div>
+          </div>
+          <div class="session-opt" data-price="18000">
+            <div class="ic-c" style="background: rgba(201,169,97,0.14); color: var(--gold-500); border-color: rgba(201,169,97,0.30);"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.6h8l-6.5 4.8 2.5 7.6L12 17.3 5.4 22l2.5-7.6L1.4 9.6h8z"/></svg></div>
+            <div>
+              <div class="t">Monthly retainer</div>
+              <div class="s">Unlimited SOS + 4 hrs consult</div>
+            </div>
+            <div class="price">₹18,000 <small>/month</small></div>
+          </div>
+
+          <div class="calendar-strip">
+            <div class="lbl">Schedule for later (optional)</div>
+            <div class="day-grid">
+              <div class="day-tile on"><div class="d">MON</div><div class="n">19</div></div>
+              <div class="day-tile"><div class="d">TUE</div><div class="n">20</div></div>
+              <div class="day-tile"><div class="d">WED</div><div class="n">21</div></div>
+              <div class="day-tile disabled"><div class="d">THU</div><div class="n">22</div></div>
+              <div class="day-tile"><div class="d">FRI</div><div class="n">23</div></div>
+            </div>
+            <div class="slot-grid">
+              <div class="slot">09:00</div>
+              <div class="slot disabled">10:00</div>
+              <div class="slot on">14:00</div>
+              <div class="slot">15:00</div>
+              <div class="slot">16:00</div>
+              <div class="slot">17:00</div>
+              <div class="slot disabled">18:00</div>
+              <div class="slot">19:00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="book-summary">
+          <div class="bs-row"><span>SOS call (15 min)</span><span>₹800</span></div>
+          <div class="bs-row"><span>Platform fee</span><span>₹0</span></div>
+          <div class="bs-row" style="color: #16a34a;"><span>First SOS credit</span><span>−₹800</span></div>
+          <div class="bs-row total"><span>Due today</span><span>₹0</span></div>
+        </div>
+
+        <div class="cta-pair">
+          <button class="btn-sos" onclick="window.location.href='video-call.html'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg>
+            Start SOS call now
+          </button>
+          <button class="btn-pri" onclick="window.location.href='video-call.html'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/></svg>
+            Schedule video consultation
+          </button>
+          <button class="btn-tertiary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8 8 0 0 1-15 4L3 21l5.5-3a8 8 0 1 0 12.5-6.5z"/></svg>
+            Send a message first
+          </button>
+        </div>
+
+        <div class="protect-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          <div>
+            <b style="color: var(--text-primary);">Lawyer Sathi Protection.</b>
+            Full refund if no advocate connects within 60 seconds. Encrypted recording is your evidence.
+          </div>
+        </div>
+
+        <div style="padding: 14px 22px 22px; text-align: center; font-size: 12px; color: var(--text-tertiary);">
+          Payment via UPI, card, or wallet. No charges until consultation completes.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Session option toggle
+document.querySelectorAll('.session-opt').forEach(s => {
+  s.addEventListener('click', () => {
+    document.querySelectorAll('.session-opt').forEach(x => x.classList.remove('on'));
+    s.classList.add('on');
+    const price = s.getAttribute('data-price');
+    document.querySelector('.bs-row:nth-child(1) span:first-child').textContent = s.querySelector('.t').textContent.split('URGENT')[0].trim();
+    document.querySelector('.bs-row:nth-child(1) span:last-child').textContent = '₹' + Number(price).toLocaleString('en-IN');
+  });
+});
+
+// Day tiles
+document.querySelectorAll('.day-tile:not(.disabled)').forEach(d => {
+  d.addEventListener('click', () => {
+    document.querySelectorAll('.day-tile').forEach(x => x.classList.remove('on'));
+    d.classList.add('on');
+  });
+});
+// Slots
+document.querySelectorAll('.slot:not(.disabled)').forEach(d => {
+  d.addEventListener('click', () => {
+    document.querySelectorAll('.slot').forEach(x => x.classList.remove('on'));
+    d.classList.add('on');
+  });
+});
+</script>
+
+</body>
+</html>
+

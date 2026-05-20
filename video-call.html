@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lawyer Sathi — Live Video Call</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<style>
+body { background: #050813; color: #fff; min-height: 100vh; overflow: hidden; }
+
+.call-app { display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+
+/* Main video area */
+.stage {
+  position: relative;
+  background: radial-gradient(circle at 30% 30%, #14213d 0%, #060c1e 60%, #03050d 100%);
+  overflow: hidden;
+}
+.stage::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Top bar */
+.top-bar {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 24px; z-index: 5;
+  background: linear-gradient(180deg, rgba(0,0,0,0.50) 0%, transparent 100%);
+}
+.tb-left { display: flex; gap: 12px; align-items: center; }
+.tb-left .brand { display: flex; gap: 9px; align-items: center; font-weight: 700; font-size: 14px; }
+.tb-left .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: rgba(255,255,255,0.08); display: grid; place-items: center; color: var(--gold-400); border: 1px solid rgba(255,255,255,0.12); }
+.tb-left .brand-mark svg { width: 14px; height: 14px; }
+.tb-left .case-info {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); padding: 6px 12px;
+  border-radius: 999px; font-size: 12px; display: inline-flex; gap: 8px; align-items: center;
+  backdrop-filter: blur(12px);
+}
+.tb-left .case-info .id { font-family: ui-monospace, monospace; color: var(--gold-400); font-weight: 600; }
+.tb-right { display: flex; gap: 10px; align-items: center; }
+.pill-glass {
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16); padding: 6px 12px;
+  border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-flex; gap: 8px; align-items: center;
+  backdrop-filter: blur(12px);
+}
+.pill-glass.red { background: rgba(217,33,33,0.30); border-color: rgba(239,59,59,0.45); }
+.pill-glass.red .d { width: 7px; height: 7px; border-radius: 50%; background: var(--red-400); animation: recordingDot 1s infinite; }
+.pill-glass.green .d { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,0.20); }
+.pill-glass.gold { background: rgba(201,169,97,0.18); border-color: rgba(201,169,97,0.35); color: var(--gold-300); }
+.pill-glass .timer { font-variant-numeric: tabular-nums; }
+
+/* Lawyer feed (main) */
+.lawyer-feed {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 38%, #20355f 0%, #0b1740 60%, #050a1f 100%);
+}
+.lawyer-feed::before {
+  /* shoulders & body silhouette */
+  content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 70%; max-width: 700px; height: 70%; max-height: 600px;
+  background:
+    radial-gradient(140px 180px at 50% 18%, #e8c3a3 0%, #c19475 55%, transparent 78%),
+    radial-gradient(200px 240px at 50% 80%, #1a2752 0%, #0e1838 70%, transparent 100%);
+  filter: blur(0.2px);
+}
+.lawyer-feed::after {
+  /* subtle vignette */
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.35) 100%);
+}
+
+/* Self preview (PiP) */
+.self-pip {
+  position: absolute; top: 84px; right: 24px; width: 200px; height: 280px; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(180deg, #2a3760, #131c3d);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.40), 0 0 0 2px rgba(255,255,255,0.10);
+  z-index: 3; cursor: grab; transition: transform 0.2s;
+}
+.self-pip:hover { transform: scale(1.04); }
+.self-pip::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(50px 60px at 50% 35%, #f3d6b8 0%, #c79a72 70%, transparent 80%),
+    radial-gradient(90px 110px at 50% 95%, #1e2a52 0%, transparent 70%);
+}
+.self-pip .label {
+  position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.45); padding: 4px 8px; border-radius: 6px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; backdrop-filter: blur(8px); z-index: 1;
+}
+.self-pip .mic-off {
+  position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(0,0,0,0.55); display: grid; place-items: center;
+  z-index: 1;
+}
+
+/* Lawyer name + meta floating bottom-left */
+.lawyer-meta {
+  position: absolute; bottom: 130px; left: 24px; z-index: 4;
+  display: flex; gap: 14px; align-items: center;
+}
+.lawyer-meta .av {
+  width: 54px; height: 54px; border-radius: 50%;
+  background: linear-gradient(135deg, #4d6fff, #1e40af);
+  display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 17px;
+  border: 2px solid rgba(255,255,255,0.20); position: relative;
+}
+.lawyer-meta .av .vr {
+  position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--gold-500); color: #fff; font-size: 11px; display: grid; place-items: center;
+  border: 2px solid #060c1e; font-weight: 800;
+}
+.lawyer-meta h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+.lawyer-meta .role { font-size: 13px; color: var(--on-dark-2); display: inline-flex; gap: 8px; align-items: center; margin-top: 2px; }
+.lawyer-meta .role .stars { color: var(--gold-400); }
+
+/* Bottom controls */
+.controls {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 20px 24px 24px; z-index: 5;
+  background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.50) 100%);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+.controls-row { display: flex; gap: 10px; align-items: center; }
+.ctrl-btn {
+  width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center;
+  transition: background 0.18s, transform 0.18s;
+  backdrop-filter: blur(12px);
+}
+.ctrl-btn:hover { background: rgba(255,255,255,0.18); transform: translateY(-1px); }
+.ctrl-btn.off { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.50); }
+.ctrl-btn.off::after { content: ""; position: absolute; width: 38px; height: 2px; background: var(--red-400); transform: rotate(45deg); border-radius: 2px; }
+.ctrl-btn { position: relative; }
+.ctrl-btn .lbl { position: absolute; bottom: -22px; font-size: 10px; color: var(--on-dark-2); font-weight: 500; white-space: nowrap; left: 50%; transform: translateX(-50%); }
+.ctrl-btn.end {
+  width: 80px; height: 54px; border-radius: 999px; background: linear-gradient(180deg, var(--red-500), var(--red-600)); border: 0;
+  box-shadow: 0 12px 30px rgba(217,33,33,0.40);
+}
+.ctrl-btn.end .lbl { color: rgba(255,255,255,0.60); }
+.ctrl-btn svg { width: 22px; height: 22px; }
+
+/* Tools floating left */
+.tool-rail {
+  position: absolute; left: 24px; top: 50%; transform: translateY(-50%); z-index: 4;
+  display: flex; flex-direction: column; gap: 8px;
+  background: rgba(0,0,0,0.45); backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.10); padding: 8px; border-radius: 16px;
+}
+.tool-rail button {
+  width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center;
+  color: var(--on-dark-2); transition: background 0.18s, color 0.18s; background: transparent;
+}
+.tool-rail button:hover { background: rgba(255,255,255,0.10); color: #fff; }
+.tool-rail button.active { background: rgba(201,169,97,0.20); color: var(--gold-300); }
+
+/* === RIGHT PANEL === */
+.side-panel {
+  background: linear-gradient(180deg, #0a1024 0%, #060c1e 100%);
+  border-left: 1px solid rgba(255,255,255,0.06);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.sp-tabs { display: flex; gap: 4px; padding: 14px 14px 0; }
+.sp-tabs button {
+  flex: 1; padding: 10px 8px; font-size: 12.5px; font-weight: 600; color: var(--on-dark-2);
+  border-radius: 9px; transition: all 0.18s; position: relative;
+}
+.sp-tabs button.on { background: rgba(255,255,255,0.06); color: #fff; }
+.sp-tabs button .b {
+  position: absolute; top: 6px; right: 6px; background: var(--red-500); color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 999px;
+}
+.sp-pane { flex: 1; overflow-y: auto; padding: 16px; display: none; }
+.sp-pane.on { display: block; }
+
+/* Chat pane */
+.chat-day { font-size: 10.5px; color: var(--on-dark-3); text-align: center; margin: 8px 0; }
+.chat-lock { font-size: 11px; color: var(--on-dark-3); text-align: center; display: inline-flex; gap: 6px; align-items: center; justify-content: center; width: 100%; padding: 6px 0 14px; }
+.b-msg { padding: 10px 14px; border-radius: 14px; font-size: 13px; max-width: 90%; line-height: 1.45; margin-bottom: 6px; }
+.b-msg.in { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-bottom-left-radius: 4px; align-self: flex-start; }
+.b-msg.out { background: var(--royal-500); color: #fff; border-bottom-right-radius: 4px; align-self: flex-end; }
+.chat-list { display: flex; flex-direction: column; }
+.b-doc {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10);
+  padding: 10px 12px; border-radius: 12px; display: flex; gap: 10px; align-items: center;
+  align-self: flex-start; max-width: 90%; margin-bottom: 6px;
+}
+.b-doc .ic { width: 32px; height: 32px; border-radius: 8px; background: rgba(217,33,33,0.16); color: var(--red-400); display: grid; place-items: center; flex-shrink: 0; }
+.b-doc .nm { font-size: 12px; font-weight: 600; }
+.b-doc .sz { font-size: 10.5px; color: var(--on-dark-3); }
+.b-ts { font-size: 10px; color: var(--on-dark-3); padding: 0 6px 2px; }
+
+.chat-input-row {
+  display: flex; gap: 8px; align-items: center; padding: 12px 14px; background: rgba(255,255,255,0.02); border-top: 1px solid rgba(255,255,255,0.06);
+}
+.chat-input-row .attach { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.06); display: grid; place-items: center; color: var(--on-dark-2); }
+.chat-input-row input { flex: 1; height: 38px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); border-radius: 999px; padding: 0 16px; color: #fff; font: inherit; font-size: 13px; outline: 0; }
+.chat-input-row .send { width: 38px; height: 38px; border-radius: 50%; background: var(--royal-500); color: #fff; display: grid; place-items: center; }
+
+/* Notes pane */
+.notes-section h3 { font-size: 14px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.01em; }
+.notes-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.note-item {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+  padding: 10px 12px; font-size: 12.5px; line-height: 1.45;
+}
+.note-item .ts { font-size: 10.5px; color: var(--on-dark-3); margin-top: 4px; }
+.note-add { width: 100%; padding: 12px; background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.16); border-radius: 10px; color: var(--on-dark-2); font-size: 12px; cursor: pointer; transition: all 0.2s; }
+.note-add:hover { background: rgba(255,255,255,0.06); border-color: var(--gold-400); color: #fff; }
+
+/* Evidence pane */
+.ev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ev-tile {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+  padding: 10px; transition: background 0.18s;
+}
+.ev-tile:hover { background: rgba(255,255,255,0.07); }
+.ev-tile .thumb { height: 60px; border-radius: 7px; background: linear-gradient(135deg, #1e2c52, #131c3d); display: grid; place-items: center; color: var(--on-dark-2); margin-bottom: 8px; }
+.ev-tile.video .thumb { background: linear-gradient(135deg, rgba(217,33,33,0.25), rgba(102,16,16,0.4)); color: var(--red-400); }
+.ev-tile.audio .thumb { background: linear-gradient(135deg, rgba(74,222,128,0.20), rgba(20,80,40,0.40)); color: #4ade80; }
+.ev-tile.doc .thumb { background: linear-gradient(135deg, rgba(59,108,242,0.25), rgba(20,40,100,0.40)); color: var(--royal-300); }
+.ev-tile .nm { font-size: 11px; font-weight: 600; }
+.ev-tile .meta { font-size: 9.5px; color: var(--on-dark-3); margin-top: 2px; display: inline-flex; gap: 4px; align-items: center; }
+.ev-tile .meta::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #4ade80; }
+
+/* Live transcript pane */
+.transcript-stream { display: flex; flex-direction: column; gap: 12px; }
+.t-line { font-size: 12.5px; line-height: 1.5; }
+.t-line .who { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-400); display: inline-flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.t-line.user .who { color: var(--royal-300); }
+.t-line .ts { font-size: 9.5px; color: var(--on-dark-3); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.t-line .text { color: var(--on-dark-1); }
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--red-400); animation: recordingDot 1s infinite; }
+.transcript-stream .live-row { display: inline-flex; gap: 6px; align-items: center; color: var(--red-400); font-size: 11.5px; font-weight: 600; margin-top: 8px; }
+
+/* Reactions */
+.reactions {
+  position: absolute; bottom: 100px; right: 100px; z-index: 4;
+}
+.reaction-pop {
+  position: absolute; font-size: 32px; animation: floatUp 2.8s cubic-bezier(0.2,0.7,0.2,1) forwards;
+}
+@keyframes floatUp {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  10% { transform: translate(0, -20px) scale(1.2); opacity: 1; }
+  90% { transform: translate(-20px, -180px) scale(1); opacity: 0.9; }
+  100% { transform: translate(-30px, -240px) scale(0.6); opacity: 0; }
+}
+
+/* Mobile */
+@media (max-width: 1000px) {
+  .call-app { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .side-panel { height: 280px; border-left: 0; border-top: 1px solid rgba(255,255,255,0.06); }
+  .self-pip { width: 110px; height: 150px; top: 70px; right: 14px; }
+  .tool-rail { display: none; }
+  .lawyer-meta { bottom: 110px; left: 14px; }
+  .lawyer-meta h1 { font-size: 18px; }
+  .controls { padding: 12px 14px 14px; }
+}
+</style>
+</head>
+<body data-screen-label="Video Call">
+
+<div class="call-app">
+
+  <!-- VIDEO STAGE -->
+  <div class="stage">
+    <div class="lawyer-feed"></div>
+
+    <!-- Top bar -->
+    <div class="top-bar">
+      <div class="tb-left">
+        <a class="brand" href="user-dashboard.html">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V7l8-4z"/></svg></span>
+          Lawyer Sathi
+        </a>
+        <div class="case-info">
+          <span class="id">#CS-2614</span>
+          <span style="color: var(--on-dark-2);">·</span>
+          <span>Section 41A · Criminal</span>
+        </div>
+      </div>
+      <div class="tb-right">
+        <span class="pill-glass red"><span class="d"></span>REC · <span class="timer" id="recTimer">04:32</span></span>
+        <span class="pill-glass green"><span class="d"></span>E2E · AES-256</span>
+        <span class="pill-glass gold">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.6h8l-6.5 4.8 2.5 7.6L12 17.3 5.4 22l2.5-7.6L1.4 9.6h8z"/></svg>
+          Privileged
+        </span>
+      </div>
+    </div>
+
+    <!-- Self PiP -->
+    <div class="self-pip">
+      <div class="label">YOU</div>
+      <div class="mic-off" style="display:none;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="2" y1="2" x2="22" y2="22"/><path d="M9 9v3a3 3 0 0 0 5.1 2.1L9 9z"/><path d="M12 1a3 3 0 0 0-3 3v1l6 6v-6a3 3 0 0 0-3-3z"/></svg></div>
+    </div>
+
+    <!-- Lawyer info -->
+    <div class="lawyer-meta">
+      <div class="av">AS<span class="vr">✓</span></div>
+      <div>
+        <h1>Adv. Arjun Sharma</h1>
+        <div class="role">
+          Criminal · Bar Council Verified
+          <span style="color: var(--on-dark-3);">·</span>
+          <span class="stars">★ 4.9</span>
+          <span style="color: var(--on-dark-3);">·</span>
+          <span>12 yrs</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tool rail -->
+    <div class="tool-rail">
+      <button class="active" title="Captions / Live transcript">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h3M14 12h3"/></svg>
+      </button>
+      <button title="Share screen">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M9 11l3-3 3 3M12 8v6"/></svg>
+      </button>
+      <button title="Draw on screen">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7-3-3-7 7v3z"/><path d="M19 12l2-2-3-3-2 2"/></svg>
+      </button>
+      <button title="Reactions" id="reactBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>
+      </button>
+      <button title="People">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="3"/><path d="M15 13a3 3 0 1 0 0-6"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><path d="M14 19c0-3 3-5 6-5"/></svg>
+      </button>
+    </div>
+
+    <!-- Bottom controls -->
+    <div class="controls">
+      <div class="controls-row">
+        <button class="ctrl-btn" id="micBtn" title="Mute">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10a7 7 0 0 1-14 0M12 18v3"/></svg>
+          <span class="lbl">Mic on</span>
+        </button>
+        <button class="ctrl-btn" id="camBtn" title="Camera">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/></svg>
+          <span class="lbl">Camera on</span>
+        </button>
+        <button class="ctrl-btn" title="Switch camera">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l3-3h12l3 3v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><circle cx="12" cy="13" r="4"/><path d="M16 9l-2 2"/></svg>
+          <span class="lbl">Flip</span>
+        </button>
+        <button class="ctrl-btn" title="Add evidence">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7M12 8v8M8 12h8"/></svg>
+          <span class="lbl">Attach</span>
+        </button>
+      </div>
+      <button class="ctrl-btn end" title="End call" id="endCallBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor" style="transform: rotate(135deg);"><path d="M21 15.5l-2.5-2.5a2 2 0 0 0-3-.2l-1.5 1.5a14 14 0 0 1-5-5L10.5 8a2 2 0 0 0-.2-3L7.8 2.5a2 2 0 0 0-3 .2C-.5 8.4 7.8 22.7 14.3 22.8a2 2 0 0 0 1.4-.5l5.1-3.8a2 2 0 0 0 .2-3z"/></svg>
+        <span class="lbl">End call</span>
+      </button>
+      <div class="controls-row">
+        <button class="ctrl-btn" title="Speaker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M17 8a5 5 0 0 1 0 8M19.5 5a9 9 0 0 1 0 14"/></svg>
+          <span class="lbl">Speaker</span>
+        </button>
+        <button class="ctrl-btn" title="More">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+          <span class="lbl">More</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Reactions container -->
+    <div class="reactions" id="reactionsBox"></div>
+  </div>
+
+  <!-- SIDE PANEL -->
+  <aside class="side-panel">
+    <div class="sp-tabs">
+      <button class="on" data-pane="transcript">Transcript</button>
+      <button data-pane="chat">Chat<span class="b">2</span></button>
+      <button data-pane="notes">Notes</button>
+      <button data-pane="ev">Evidence</button>
+    </div>
+
+    <!-- TRANSCRIPT -->
+    <div class="sp-pane on" data-pane="transcript">
+      <div style="padding: 8px 4px 14px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <div style="font-size: 13px; font-weight: 700;">Live transcript</div>
+          <div style="font-size: 11px; color: var(--on-dark-3); margin-top: 2px;">Hindi → English · AI-assisted · 96% accuracy</div>
+        </div>
+        <button style="font-size: 11px; color: var(--royal-300); font-weight: 600;">Download</button>
+      </div>
+
+      <div class="transcript-stream" id="transcript">
+        <div class="t-line">
+          <div class="who">Adv. Sharma <span class="ts">04:12</span></div>
+          <div class="text">Listen carefully, Priya. Don't make any statements in writing right now. Section 41A requires them to give you a notice first. They have to.</div>
+        </div>
+        <div class="t-line user">
+          <div class="who">You <span class="ts">04:18</span></div>
+          <div class="text">The officer keeps saying I just need to sign for receipt of evidence. Should I?</div>
+        </div>
+        <div class="t-line">
+          <div class="who">Adv. Sharma <span class="ts">04:22</span></div>
+          <div class="text">No. "Sign for receipt" is the most common trick I see. It often doubles as an admission. Tell them your lawyer is on the call.</div>
+        </div>
+        <div class="t-line">
+          <div class="who">Adv. Sharma <span class="ts">04:29</span></div>
+          <div class="text">I'm sending you a Section 41A response template now. You give them this and nothing else verbally.</div>
+        </div>
+        <div class="live-row"><span class="live-dot"></span>Adv. Sharma is speaking…</div>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="sp-pane" data-pane="chat">
+      <div style="padding: 8px 4px 14px;">
+        <div style="font-size: 13px; font-weight: 700;">In-call chat</div>
+        <div style="font-size: 11px; color: var(--on-dark-3); margin-top: 2px;">Saved to your encrypted case file</div>
+      </div>
+
+      <div class="chat-list">
+        <div class="chat-day">Today · 21:34</div>
+        <div class="chat-lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>End-to-end encrypted · Attorney-client privileged</div>
+
+        <div class="b-msg in">I've reviewed your SOS recording.</div>
+        <div class="b-msg in">Sending you the 41A response template now.</div>
+        <div class="b-doc">
+          <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+          <div><div class="nm">Section_41A_response.pdf</div><div class="sz">312 KB · sealed</div></div>
+        </div>
+        <div class="b-msg out">Received. Reading now.</div>
+        <div class="b-ts" style="align-self: flex-end;">21:42 · ✓✓</div>
+        <div class="b-msg in">Print 2 copies. They keep one, you keep one.</div>
+        <div class="b-msg out">Will do.</div>
+        <div class="b-ts" style="align-self: flex-end;">21:43 · ✓✓</div>
+        <div class="b-msg in">I'll stay on the call until you walk out of that station.</div>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="sp-pane" data-pane="notes">
+      <div class="notes-section">
+        <div style="padding: 8px 4px 14px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h3>Case notes</h3>
+            <div style="font-size: 11px; color: var(--on-dark-3); margin-top: 2px;">Visible to you and Adv. Sharma only</div>
+          </div>
+        </div>
+
+        <div class="notes-list">
+          <div class="note-item">
+            <div><b>21:36</b> — Client at Connaught Place PS, Sec 41A notice not yet served. Officers verbally pressuring for written statement.</div>
+            <div class="ts">By Adv. Sharma · 8 min ago</div>
+          </div>
+          <div class="note-item">
+            <div><b>21:42</b> — Sent 41A response template + cover note. Advised client to print 2 copies.</div>
+            <div class="ts">By Adv. Sharma · 2 min ago</div>
+          </div>
+          <div class="note-item" style="background: rgba(201,169,97,0.08); border-color: rgba(201,169,97,0.20);">
+            <div><b>Action</b> — Magistrate appearance 22 May 10:30. File anticipatory bail app if FIR is registered.</div>
+            <div class="ts">By Adv. Sharma · just now · ⭐ flagged</div>
+          </div>
+        </div>
+
+        <button class="note-add">+ Add a note (visible to both)</button>
+      </div>
+    </div>
+
+    <!-- EVIDENCE -->
+    <div class="sp-pane" data-pane="ev">
+      <div style="padding: 8px 4px 14px;">
+        <div style="font-size: 13px; font-weight: 700;">Linked evidence</div>
+        <div style="font-size: 11px; color: var(--on-dark-3); margin-top: 2px;">Case #CS-2614 · all sealed</div>
+      </div>
+
+      <div class="ev-grid">
+        <div class="ev-tile video">
+          <div class="thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="nm">sos_clip_001.mp4</div>
+          <div class="meta">142 MB · sealed</div>
+        </div>
+        <div class="ev-tile audio">
+          <div class="thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 1 3 3v8a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3z"/><path d="M19 10a7 7 0 0 1-14 0"/></svg></div>
+          <div class="nm">audio_log.m4a</div>
+          <div class="meta">2:14 · sealed</div>
+        </div>
+        <div class="ev-tile doc">
+          <div class="thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+          <div class="nm">FIR_draft.pdf</div>
+          <div class="meta">320 KB · sealed</div>
+        </div>
+        <div class="ev-tile">
+          <div class="thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="14" rx="2"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div class="nm">photo_001.jpg</div>
+          <div class="meta">2.1 MB · sealed</div>
+        </div>
+        <div class="ev-tile doc">
+          <div class="thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+          <div class="nm">Section_41A.pdf</div>
+          <div class="meta">312 KB · just sent</div>
+        </div>
+        <div class="ev-tile">
+          <div class="thumb" style="background: rgba(201,169,97,0.14); color: var(--gold-400);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12l3 3 5-6"/></svg></div>
+          <div class="nm">verified.json</div>
+          <div class="meta">SHA-256 hash ✓</div>
+        </div>
+      </div>
+
+      <button class="note-add" style="margin-top: 14px;">+ Attach more evidence to this call</button>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+// Tabs
+document.querySelectorAll('.sp-tabs button').forEach(b => {
+  b.addEventListener('click', () => {
+    const p = b.getAttribute('data-pane');
+    document.querySelectorAll('.sp-tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.sp-pane').forEach(x => x.classList.toggle('on', x.getAttribute('data-pane') === p));
+  });
+});
+
+// Mic/Camera toggle
+const micBtn = document.getElementById('micBtn');
+const camBtn = document.getElementById('camBtn');
+const micOff = document.querySelector('.self-pip .mic-off');
+micBtn.addEventListener('click', () => {
+  micBtn.classList.toggle('off');
+  const lbl = micBtn.querySelector('.lbl');
+  const isOff = micBtn.classList.contains('off');
+  lbl.textContent = isOff ? 'Muted' : 'Mic on';
+  if (micOff) micOff.style.display = isOff ? 'grid' : 'none';
+});
+camBtn.addEventListener('click', () => {
+  camBtn.classList.toggle('off');
+  camBtn.querySelector('.lbl').textContent = camBtn.classList.contains('off') ? 'Camera off' : 'Camera on';
+});
+
+// Recording timer
+let recT = 4 * 60 + 32;
+setInterval(() => {
+  recT++;
+  const t = document.getElementById('recTimer');
+  const mm = Math.floor(recT / 60); const ss = recT % 60;
+  if (t) t.textContent = String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
+}, 1000);
+
+// Reactions
+const reactionsBox = document.getElementById('reactionsBox');
+const emojis = ['👍', '🙏', '❤️', '✓'];
+document.getElementById('reactBtn').addEventListener('click', () => {
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'reaction-pop';
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      p.style.left = (Math.random() * 60 - 30) + 'px';
+      reactionsBox.appendChild(p);
+      setTimeout(() => p.remove(), 2900);
+    }, i * 200);
+  }
+});
+
+// End call confirmation
+document.getElementById('endCallBtn').addEventListener('click', () => {
+  if (confirm('End this consultation? The recording will be sealed and added to your case vault.')) {
+    window.location.href = 'user-dashboard.html';
+  }
+});
+
+// Auto-add to transcript every few seconds
+const transcriptLines = [
+  { who: 'Adv. Sharma', cls: '', text: "Stay calm. Hand them the printout, don't say anything more." },
+  { who: 'You', cls: 'user', text: "Okay. They're calling me back in now." },
+  { who: 'Adv. Sharma', cls: '', text: "I'm right here. Keep the call open." }
+];
+let tIdx = 0;
+const tStream = document.getElementById('transcript');
+setInterval(() => {
+  if (tIdx >= transcriptLines.length) return;
+  const line = transcriptLines[tIdx++];
+  const mm = Math.floor(recT / 60); const ss = recT % 60;
+  const ts = String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
+  const div = document.createElement('div');
+  div.className = 't-line ' + line.cls;
+  div.innerHTML = '<div class="who">' + line.who + ' <span class="ts">' + ts + '</span></div><div class="text">' + line.text + '</div>';
+  const liveRow = tStream.querySelector('.live-row');
+  tStream.insertBefore(div, liveRow);
+  tStream.scrollTop = tStream.scrollHeight;
+}, 7000);
+</script>
+
+</body>
+</html>
+

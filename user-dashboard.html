@@ -1,0 +1,2009 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lawyer Sathi — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<style>
+/* === SaaS web app shell === */
+:root {
+  --sidebar-w: 248px;
+  --rail-w: 320px;
+  --topbar-h: 60px;
+}
+html, body { background: var(--bg-secondary); height: 100%; }
+body { font-size: 14px; color: var(--text-primary); }
+
+.app-shell { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+
+/* ===== Sidebar ===== */
+.sidebar {
+  background: #fff; border-right: 1px solid var(--border-primary);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  z-index: 5;
+}
+.sb-brand { padding: 16px 18px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-secondary); }
+.sb-brand .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--navy-800); display: grid; place-items: center; color: var(--gold-400); }
+.sb-brand .mark svg { width: 15px; height: 15px; }
+.sb-brand .name { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
+.sb-brand .ws-switch { margin-left: auto; color: var(--text-muted); }
+
+.workspace {
+  padding: 10px 12px; margin: 8px; border-radius: 10px;
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+  transition: background 0.15s;
+}
+.workspace:hover { background: var(--bg-secondary); }
+.workspace .av {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+  color: var(--navy-900); display: grid; place-items: center; font-weight: 700; font-size: 12px;
+  flex-shrink: 0;
+}
+.workspace .info { flex: 1; min-width: 0; line-height: 1.1; }
+.workspace .info .t { font-size: 13px; font-weight: 600; }
+.workspace .info .s { font-size: 11px; color: var(--text-tertiary); display: inline-flex; gap: 5px; align-items: center; margin-top: 1px; }
+.workspace .info .s::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.18); }
+.workspace .x { color: var(--text-muted); width: 14px; height: 14px; }
+
+.sb-nav { padding: 6px 8px; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.sb-group { font-size: 10.5px; color: var(--text-tertiary); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; padding: 14px 12px 6px; }
+.sb-item {
+  padding: 8px 12px; border-radius: 8px; display: flex; align-items: center; gap: 11px;
+  font-size: 13.5px; font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: background 0.15s, color 0.15s;
+  text-decoration: none;
+}
+.sb-item:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.sb-item.active { background: var(--bg-soft-2); color: var(--navy-800); font-weight: 600; }
+.sb-item .ic { color: var(--text-tertiary); display: grid; place-items: center; width: 18px; height: 18px; }
+.sb-item.active .ic { color: var(--navy-800); }
+.sb-item .b {
+  margin-left: auto; font-size: 10.5px; padding: 2px 7px; border-radius: 999px;
+  background: var(--bg-soft-2); color: var(--text-tertiary); font-weight: 600;
+}
+.sb-item .b.red { background: rgba(239,59,59,0.10); color: var(--red-600); }
+.sb-item .b.gold { background: rgba(201,169,97,0.15); color: #8c6f2a; }
+.sb-item .b.new { background: var(--navy-800); color: #fff; }
+
+.sb-foot { padding: 12px; border-top: 1px solid var(--border-secondary); display: flex; align-items: center; gap: 10px; }
+.sb-foot .av { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-400), var(--gold-500)); color: var(--navy-900); display: grid; place-items: center; font-weight: 700; font-size: 12px; flex-shrink: 0; }
+.sb-foot .info { flex: 1; min-width: 0; }
+.sb-foot .info .n { font-size: 12.5px; font-weight: 600; }
+.sb-foot .info .s { font-size: 10.5px; color: var(--text-tertiary); }
+.sb-foot .role-switch { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px 12px; }
+.sb-foot .role-switch a { font-size: 11px; color: var(--text-tertiary); padding: 5px 8px; border-radius: 6px; }
+.sb-foot .role-switch a:hover { background: var(--bg-secondary); color: var(--navy-800); }
+
+/* ===== Main column ===== */
+.main { display: flex; flex-direction: column; min-width: 0; }
+
+/* Topbar */
+.topbar {
+  position: sticky; top: 0; z-index: 4;
+  background: rgba(255,255,255,0.92); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-primary);
+  height: var(--topbar-h); display: flex; align-items: center; gap: 14px; padding: 0 24px;
+}
+.tb-search {
+  flex: 1; max-width: 520px; display: flex; align-items: center; gap: 10px;
+  background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 9px; padding: 7px 12px;
+}
+.tb-search:hover, .tb-search:focus-within { border-color: var(--royal-500); background: #fff; }
+.tb-search input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 13.5px; background: transparent; color: var(--text-primary); }
+.tb-search input::placeholder { color: var(--text-muted); }
+.tb-search .kbd { background: #fff; border: 1px solid var(--border-primary); padding: 1px 6px; border-radius: 4px; font-size: 10.5px; color: var(--text-tertiary); font-family: ui-monospace, monospace; }
+
+.tb-right { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.tb-pill {
+  display: inline-flex; gap: 7px; align-items: center; padding: 6px 12px;
+  background: rgba(22,163,74,0.08); border: 1px solid rgba(22,163,74,0.18); border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: #15803d;
+}
+.tb-pill .d { width: 6px; height: 6px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.18); }
+.tb-pill.wallet { background: rgba(201,169,97,0.10); border-color: rgba(201,169,97,0.25); color: #8c6f2a; }
+.tb-pill.wallet .d { background: var(--gold-500); box-shadow: 0 0 0 3px rgba(201,169,97,0.20); }
+
+.tb-icon-btn {
+  width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border-primary);
+  background: #fff; color: var(--text-secondary); display: grid; place-items: center; position: relative;
+  transition: background 0.15s;
+}
+.tb-icon-btn:hover { background: var(--bg-secondary); }
+.tb-icon-btn .badge {
+  position: absolute; top: 5px; right: 6px; min-width: 16px; height: 16px; padding: 0 4px;
+  background: var(--red-500); color: #fff; font-size: 9.5px; font-weight: 700;
+  border-radius: 999px; display: grid; place-items: center; border: 2px solid #fff;
+}
+
+.tb-avatar {
+  display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px;
+  background: #fff; border: 1px solid var(--border-primary); border-radius: 999px;
+  transition: background 0.15s;
+}
+.tb-avatar:hover { background: var(--bg-secondary); }
+.tb-avatar .av { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-400), var(--gold-500)); color: var(--navy-900); display: grid; place-items: center; font-weight: 700; font-size: 11.5px; }
+.tb-avatar .name { font-size: 12.5px; font-weight: 600; }
+.tb-avatar .caret { color: var(--text-muted); }
+
+/* Content layout (3-column when wide) */
+.content-row { display: grid; grid-template-columns: 1fr var(--rail-w); min-height: calc(100vh - var(--topbar-h)); }
+.content { padding: 24px; min-width: 0; overflow-x: hidden; }
+.rail {
+  border-left: 1px solid var(--border-primary); background: #fff;
+  padding: 22px 20px; position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto;
+}
+
+/* Views */
+.view { display: none; }
+.view.active { display: block; }
+
+/* Common */
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; gap: 18px; flex-wrap: wrap; }
+.page-head .lbl { font-size: 11.5px; color: var(--text-tertiary); letter-spacing: 0.06em; font-weight: 600; text-transform: uppercase; }
+.page-head h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0 2px; }
+.page-head .sub { font-size: 13.5px; color: var(--text-tertiary); }
+
+.btn-prm {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px;
+  background: var(--navy-800); color: #fff; border-radius: 8px; font-size: 13px; font-weight: 600;
+  transition: transform 0.15s, background 0.15s;
+}
+.btn-prm:hover { background: var(--navy-700); transform: translateY(-1px); }
+.btn-sec { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; background: #fff; color: var(--text-primary); border: 1px solid var(--border-primary); border-radius: 8px; font-size: 13px; font-weight: 600; }
+.btn-sec:hover { background: var(--bg-secondary); }
+.btn-red {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 16px;
+  background: var(--red-500); color: #fff; border-radius: 8px; font-size: 13px; font-weight: 700;
+  box-shadow: 0 6px 16px rgba(217,33,33,0.25);
+}
+.btn-red:hover { background: var(--red-600); }
+
+/* Card primitives */
+.surface { background: #fff; border: 1px solid var(--border-primary); border-radius: 12px; box-shadow: var(--shadow-sm); }
+.surface-head { padding: 16px 20px; border-bottom: 1px solid var(--border-secondary); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.surface-head h2 { font-size: 14.5px; font-weight: 700; margin: 0; letter-spacing: -0.005em; }
+.surface-head .sub { font-size: 12px; color: var(--text-tertiary); margin-top: 1px; }
+.surface-body { padding: 20px; }
+.surface-body.tight { padding: 14px 20px; }
+
+/* === Dashboard view === */
+.hero-protection {
+  background: linear-gradient(135deg, #0c163b 0%, #0f1c4d 60%, #1a2b6b 100%);
+  color: #fff; border-radius: 14px; padding: 24px; position: relative; overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.hero-protection::before {
+  content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,169,97,0.20) 0%, transparent 70%);
+}
+.hero-protection::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask: radial-gradient(ellipse at top right, #000 0%, transparent 65%);
+  mask: radial-gradient(ellipse at top right, #000 0%, transparent 65%);
+}
+.hero-protection .row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; }
+.hero-protection .lbl { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--gold-400); display: inline-flex; gap: 8px; align-items: center; }
+.hero-protection .lbl::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,0.18); }
+.hero-protection h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.018em; margin: 8px 0 4px; }
+.hero-protection p { font-size: 13.5px; color: var(--on-dark-2); margin: 0; max-width: 460px; line-height: 1.55; }
+.hero-protection .actions { display: flex; gap: 10px; }
+.hero-protection .btn-red-on-dark {
+  display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px;
+  background: var(--red-500); color: #fff; border-radius: 9px; font-size: 13.5px; font-weight: 700;
+  box-shadow: 0 12px 28px rgba(217,33,33,0.36);
+}
+.hero-protection .btn-red-on-dark:hover { background: var(--red-600); }
+.hero-protection .btn-ghost-on-dark {
+  display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 16px;
+  background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.16); border-radius: 9px;
+  font-size: 13.5px; font-weight: 600;
+}
+.hero-protection .btn-ghost-on-dark:hover { background: rgba(255,255,255,0.14); }
+
+.hero-strip {
+  position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px;
+  margin-top: 22px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.10);
+}
+.hero-strip .item .l { font-size: 11.5px; color: var(--on-dark-2); }
+.hero-strip .item .v { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; margin-top: 2px; }
+.hero-strip .item .v .ok { color: #4ade80; font-size: 14px; margin-left: 4px; }
+
+/* KPI strip */
+.kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+.kpi {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: 12px; padding: 16px; box-shadow: var(--shadow-sm);
+}
+.kpi .l { font-size: 11.5px; color: var(--text-tertiary); display: inline-flex; gap: 7px; align-items: center; }
+.kpi .l .ic { width: 22px; height: 22px; border-radius: 6px; background: var(--bg-secondary); color: var(--royal-600); display: grid; place-items: center; }
+.kpi .v { font-size: 22px; font-weight: 700; letter-spacing: -0.022em; margin-top: 8px; font-feature-settings: "tnum"; }
+.kpi .d { font-size: 11.5px; margin-top: 3px; }
+.kpi .d.up { color: #15803d; }
+.kpi .d.dim { color: var(--text-tertiary); }
+
+/* Two-col layout inside dashboard */
+.dash-cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+
+/* Active case */
+.case-card {
+  display: flex; gap: 16px; align-items: flex-start; padding: 16px;
+  border: 1px solid var(--border-primary); border-radius: 12px; background: #fff;
+  transition: box-shadow 0.18s, transform 0.18s;
+}
+.case-card:hover { box-shadow: var(--shadow-md); }
+.case-card + .case-card { margin-top: 10px; }
+.case-card .lawyer-av {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; color: #fff;
+  display: grid; place-items: center; font-weight: 700; font-size: 14px; position: relative;
+}
+.case-card .lawyer-av .vr {
+  position: absolute; right: -2px; bottom: -2px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--gold-500); color: #fff; font-size: 10px; display: grid; place-items: center; border: 2px solid #fff;
+}
+.case-card .info { flex: 1; min-width: 0; }
+.case-card .head-row { display: flex; gap: 8px; align-items: baseline; margin-bottom: 3px; flex-wrap: wrap; }
+.case-card .ttl { font-size: 14.5px; font-weight: 700; letter-spacing: -0.005em; }
+.case-card .id { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--text-tertiary); }
+.case-card .meta { font-size: 12px; color: var(--text-tertiary); }
+.case-card .progress-line {
+  display: flex; gap: 6px; align-items: center; margin-top: 12px;
+}
+.case-card .progress-line .step { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-tertiary); flex: 1; }
+.case-card .progress-line .step .d { width: 8px; height: 8px; border-radius: 50%; background: var(--border-primary); }
+.case-card .progress-line .step.done .d { background: #16a34a; }
+.case-card .progress-line .step.now .d { background: var(--royal-500); box-shadow: 0 0 0 3px rgba(30,64,175,0.18); }
+.case-card .progress-line .step .name { font-weight: 500; }
+.case-card .progress-line .step.done .name { color: var(--text-secondary); }
+.case-card .progress-line .step.now .name { color: var(--text-primary); font-weight: 600; }
+.case-card .progress-line .l-conn { flex: 1; height: 2px; background: var(--border-primary); border-radius: 2px; }
+.case-card .progress-line .l-conn.done { background: #16a34a; }
+.case-card .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.case-card .actions .btn-sm-on { padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; }
+.case-card .actions .pri { background: var(--navy-800); color: #fff; }
+.case-card .actions .gho { background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border-primary); }
+.case-card .status-pill {
+  font-size: 10.5px; padding: 3px 8px; border-radius: 999px; font-weight: 700; letter-spacing: 0.04em;
+}
+.case-card .status-pill.in { background: rgba(34,197,94,0.10); color: #15803d; }
+.case-card .status-pill.pn { background: rgba(201,169,97,0.14); color: #8c6f2a; }
+
+/* Timeline / activity */
+.timeline { padding: 6px 4px; }
+.tl-item { display: flex; gap: 12px; padding: 10px 0; position: relative; }
+.tl-item:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: -2px; width: 1.5px; background: var(--border-primary); }
+.tl-item .dot {
+  width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0;
+  font-size: 11px; font-weight: 700; background: var(--bg-secondary); color: var(--text-tertiary); border: 1px solid var(--border-primary);
+}
+.tl-item .dot.green { background: rgba(34,197,94,0.10); color: #16a34a; border-color: rgba(34,197,94,0.18); }
+.tl-item .dot.red { background: rgba(239,59,59,0.10); color: var(--red-500); border-color: rgba(239,59,59,0.18); }
+.tl-item .dot.gold { background: rgba(201,169,97,0.14); color: #8c6f2a; border-color: rgba(201,169,97,0.25); }
+.tl-item .dot.blue { background: rgba(30,64,175,0.10); color: var(--royal-600); border-color: rgba(30,64,175,0.18); }
+.tl-item .text { flex: 1; }
+.tl-item .text .t { font-size: 13px; font-weight: 600; }
+.tl-item .text .s { font-size: 11.5px; color: var(--text-tertiary); margin-top: 2px; line-height: 1.45; }
+.tl-item .when { font-size: 10.5px; color: var(--text-muted); }
+
+/* Quick actions grid */
+.qa-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.qa-card {
+  padding: 14px; border: 1px solid var(--border-primary); border-radius: 10px; background: #fff;
+  display: flex; flex-direction: column; gap: 8px; cursor: pointer; transition: all 0.15s;
+  text-decoration: none; color: inherit;
+}
+.qa-card:hover { border-color: var(--navy-800); background: var(--bg-secondary); }
+.qa-card .ic { width: 32px; height: 32px; border-radius: 8px; background: var(--bg-secondary); color: var(--royal-600); display: grid; place-items: center; }
+.qa-card.red .ic { background: rgba(239,59,59,0.10); color: var(--red-500); }
+.qa-card.gold .ic { background: rgba(201,169,97,0.14); color: var(--gold-500); }
+.qa-card .t { font-size: 13px; font-weight: 600; }
+.qa-card .s { font-size: 11.5px; color: var(--text-tertiary); }
+
+/* Upcoming list */
+.upcoming-row { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-secondary); align-items: center; }
+.upcoming-row:last-child { border-bottom: 0; }
+.upcoming-row .time { width: 50px; flex-shrink: 0; }
+.upcoming-row .time .h { font-size: 13px; font-weight: 700; color: var(--royal-600); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.upcoming-row .time .d { font-size: 10.5px; color: var(--text-tertiary); }
+.upcoming-row .body { flex: 1; min-width: 0; }
+.upcoming-row .body .t { font-size: 13px; font-weight: 600; }
+.upcoming-row .body .s { font-size: 11.5px; color: var(--text-tertiary); margin-top: 1px; }
+.upcoming-row .body .s b { color: var(--text-secondary); font-weight: 600; }
+.upcoming-row .btn-mini { font-size: 11.5px; padding: 4px 9px; background: var(--bg-secondary); border-radius: 6px; color: var(--royal-600); font-weight: 600; }
+
+/* Right rail */
+.rail-section + .rail-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-secondary); }
+.rail-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.rail-h h3 { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin: 0; color: var(--text-secondary); }
+.rail-h .live { display: inline-flex; gap: 5px; align-items: center; font-size: 10.5px; color: #16a34a; font-weight: 700; }
+.rail-h .live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.18); }
+
+.rail-lawyer { display: flex; gap: 10px; padding: 8px 0; align-items: center; }
+.rail-lawyer .av { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center; position: relative; }
+.rail-lawyer .av::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: #16a34a; border: 2px solid #fff; }
+.rail-lawyer .info { flex: 1; min-width: 0; }
+.rail-lawyer .n { font-size: 12.5px; font-weight: 600; }
+.rail-lawyer .s { font-size: 10.5px; color: var(--text-tertiary); }
+.rail-lawyer .star { font-size: 10.5px; color: var(--text-secondary); font-weight: 700; }
+
+.rail-tip {
+  padding: 10px 12px; background: linear-gradient(135deg, rgba(201,169,97,0.06), rgba(201,169,97,0.02));
+  border: 1px solid rgba(201,169,97,0.20); border-radius: 10px; display: flex; gap: 10px;
+}
+.rail-tip .ic { width: 24px; height: 24px; border-radius: 6px; background: linear-gradient(135deg, var(--gold-400), var(--gold-500)); color: var(--navy-900); display: grid; place-items: center; flex-shrink: 0; font-weight: 700; font-size: 11px; }
+.rail-tip .t { font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+.rail-tip .s { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; line-height: 1.45; }
+
+.rail-stat { display: flex; justify-content: space-between; padding: 6px 0; font-size: 11.5px; }
+.rail-stat .l { color: var(--text-tertiary); }
+.rail-stat .v { font-weight: 600; }
+
+/* === SOS Center === */
+.sos-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }
+.sos-status-card {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: 14px; padding: 20px;
+  box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+}
+.sos-status-card.armed { border-color: rgba(239,59,59,0.30); background: linear-gradient(180deg, #fff 0%, rgba(239,59,59,0.03) 100%); }
+.sos-status-card .top { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
+.sos-status-card .state-ic {
+  width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0;
+  background: rgba(34,197,94,0.10); color: #16a34a; border: 1px solid rgba(34,197,94,0.20);
+}
+.sos-status-card.armed .state-ic { background: rgba(239,59,59,0.10); color: var(--red-500); border-color: rgba(239,59,59,0.25); animation: pulseRing 2s infinite; }
+.sos-status-card .state-ic svg { width: 26px; height: 26px; }
+.sos-status-card h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.018em; margin: 0; }
+.sos-status-card .state-lbl { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.sos-status-card .state-lbl b { color: var(--text-primary); }
+.sos-status-card .actions-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.workflow-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 20px; padding: 16px; background: var(--bg-secondary); border-radius: 10px; position: relative; }
+.workflow-steps::before {
+  content: ""; position: absolute; top: 30px; left: 12%; right: 12%; height: 2px; background: var(--border-primary); border-radius: 2px;
+}
+.wf-s { text-align: center; position: relative; z-index: 1; }
+.wf-s .num {
+  width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid var(--border-primary);
+  display: grid; place-items: center; margin: 0 auto 8px; font-size: 12px; font-weight: 700; color: var(--text-tertiary);
+}
+.wf-s.done .num { background: #16a34a; border-color: #16a34a; color: #fff; }
+.wf-s.now .num { background: var(--navy-800); border-color: var(--navy-800); color: var(--gold-400); box-shadow: 0 0 0 4px rgba(15,28,77,0.08); }
+.wf-s .nm { font-size: 11px; font-weight: 600; color: var(--text-tertiary); }
+.wf-s.now .nm, .wf-s.done .nm { color: var(--text-primary); }
+
+.sos-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.sos-meta-grid .m { padding: 12px 14px; background: var(--bg-secondary); border-radius: 10px; }
+.sos-meta-grid .m .l { font-size: 10.5px; color: var(--text-tertiary); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; }
+.sos-meta-grid .m .v { font-size: 14px; font-weight: 700; margin-top: 4px; }
+
+/* Sos channels sidebar */
+.sos-channels .surface-head { padding-bottom: 14px; }
+.sos-ch { display: flex; gap: 11px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-secondary); }
+.sos-ch:last-child { border-bottom: 0; }
+.sos-ch .ic { width: 36px; height: 36px; border-radius: 9px; background: var(--bg-secondary); color: var(--royal-600); display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--border-primary); }
+.sos-ch .ic.green { background: rgba(34,197,94,0.10); color: #16a34a; border-color: rgba(34,197,94,0.18); }
+.sos-ch .info { flex: 1; min-width: 0; }
+.sos-ch .t { font-size: 13px; font-weight: 600; }
+.sos-ch .s { font-size: 11px; color: var(--text-tertiary); display: inline-flex; gap: 5px; align-items: center; }
+.sos-ch .s.on::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.18); }
+.sos-ch .sw { width: 32px; height: 18px; border-radius: 999px; background: #16a34a; position: relative; cursor: pointer; flex-shrink: 0; }
+.sos-ch .sw::after { content: ""; position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.sos-ch .sw.off { background: #cbd5e1; }
+.sos-ch .sw.off::after { transform: translateX(-14px); }
+
+.sos-history-row { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--border-primary); border-radius: 10px; margin-bottom: 8px; align-items: center; background: #fff; }
+.sos-history-row .av-tile { width: 38px; height: 38px; border-radius: 9px; background: rgba(239,59,59,0.06); color: var(--red-500); display: grid; place-items: center; flex-shrink: 0; border: 1px solid rgba(239,59,59,0.15); }
+.sos-history-row .info { flex: 1; min-width: 0; }
+.sos-history-row .t { font-size: 13px; font-weight: 600; }
+.sos-history-row .s { font-size: 11.5px; color: var(--text-tertiary); margin-top: 1px; }
+.sos-history-row .res { font-size: 10.5px; padding: 3px 8px; border-radius: 5px; font-weight: 700; letter-spacing: 0.04em; }
+.sos-history-row .res.ok { background: rgba(34,197,94,0.10); color: #15803d; }
+.sos-history-row .res.pn { background: rgba(201,169,97,0.14); color: #8c6f2a; }
+.sos-history-row .res.cn { background: var(--bg-secondary); color: var(--text-tertiary); }
+
+/* === Find Lawyers grid === */
+.find-layout { display: grid; grid-template-columns: 260px 1fr; gap: 22px; }
+.filter-side { position: sticky; top: calc(var(--topbar-h) + 24px); align-self: flex-start; }
+.filter-card { background: #fff; border: 1px solid var(--border-primary); border-radius: 12px; padding: 18px; }
+.filter-card h4 { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 10px; }
+.filter-card + .filter-card { margin-top: 12px; }
+.filter-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; }
+.filter-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--navy-800); cursor: pointer; }
+.filter-row label { font-size: 13px; color: var(--text-secondary); cursor: pointer; flex: 1; }
+.filter-row .ct { font-size: 11px; color: var(--text-tertiary); }
+
+.filter-rating { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-rating .r { padding: 4px 10px; border: 1px solid var(--border-primary); border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; color: var(--text-secondary); }
+.filter-rating .r.on { background: var(--navy-800); border-color: var(--navy-800); color: #fff; }
+
+.filter-range { display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--text-tertiary); }
+.filter-range input { flex: 1; }
+
+.lawyers-toolbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--border-secondary); margin-bottom: 16px; }
+.lawyers-toolbar .count { font-size: 12.5px; color: var(--text-tertiary); }
+.lawyers-toolbar .count b { color: var(--text-primary); }
+.lawyers-toolbar .sort { display: flex; gap: 8px; }
+.lawyers-toolbar select { font-size: 12px; padding: 5px 10px; border: 1px solid var(--border-primary); border-radius: 7px; background: #fff; color: var(--text-primary); font: inherit; }
+
+.lawyers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.lawyer-card-w {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: 12px; padding: 18px;
+  transition: all 0.18s; cursor: pointer;
+}
+.lawyer-card-w:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--royal-500); }
+.lawyer-card-w .row1 { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.lawyer-card-w .av {
+  width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; color: #fff; font-weight: 700; font-size: 16px;
+  display: grid; place-items: center; position: relative;
+}
+.lawyer-card-w .av .vr {
+  position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--gold-500); color: #fff; font-size: 10px; display: grid; place-items: center; border: 2px solid #fff; font-weight: 800;
+}
+.lawyer-card-w .info { flex: 1; min-width: 0; }
+.lawyer-card-w .nm { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.lawyer-card-w .sub { font-size: 12.5px; color: var(--text-tertiary); margin-top: 2px; }
+.lawyer-card-w .badges { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.lawyer-card-w .badges .bd { font-size: 10.5px; padding: 3px 8px; border-radius: 5px; font-weight: 600; }
+.lawyer-card-w .badges .bd.gold { background: rgba(201,169,97,0.14); color: #8c6f2a; }
+.lawyer-card-w .badges .bd.bl { background: rgba(30,64,175,0.08); color: var(--royal-600); }
+.lawyer-card-w .status-pill {
+  font-size: 10.5px; padding: 3px 8px; border-radius: 999px; font-weight: 700; letter-spacing: 0.04em;
+  background: rgba(34,197,94,0.10); color: #15803d; display: inline-flex; gap: 5px; align-items: center;
+}
+.lawyer-card-w .status-pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.18); }
+
+.lawyer-card-w .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-secondary); }
+.lawyer-card-w .stats .s .l { font-size: 10.5px; color: var(--text-tertiary); }
+.lawyer-card-w .stats .s .v { font-size: 13px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.lawyer-card-w .stats .s .v .star { color: var(--gold-500); }
+.lawyer-card-w .cta-row { display: flex; gap: 8px; margin-top: 14px; }
+.lawyer-card-w .cta-row .b { flex: 1; height: 34px; border-radius: 7px; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+.lawyer-card-w .cta-row .b.pri { background: var(--navy-800); color: #fff; }
+.lawyer-card-w .cta-row .b.gho { background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border-primary); }
+.lawyer-card-w .cta-row .b.gold { background: linear-gradient(180deg, var(--gold-400), var(--gold-500)); color: var(--navy-900); }
+
+/* === Vault === */
+.vault-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.vault-tabs { display: flex; gap: 4px; background: var(--bg-secondary); border: 1px solid var(--border-primary); padding: 3px; border-radius: 9px; margin-bottom: 16px; width: fit-content; }
+.vault-tabs button { padding: 6px 14px; font-size: 12.5px; font-weight: 600; color: var(--text-tertiary); border-radius: 6px; }
+.vault-tabs button.on { background: #fff; color: var(--text-primary); box-shadow: var(--shadow-sm); }
+.vault-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+
+.vault-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--border-primary); border-radius: 12px; overflow: hidden; }
+.vault-table th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-tertiary); text-align: left; padding: 12px 16px; font-weight: 600; border-bottom: 1px solid var(--border-primary); background: var(--bg-secondary); }
+.vault-table td { padding: 14px 16px; border-bottom: 1px solid var(--border-secondary); font-size: 13px; vertical-align: middle; }
+.vault-table tr:last-child td { border-bottom: 0; }
+.vault-table tr:hover td { background: var(--bg-secondary); }
+.vault-table .ft { display: flex; gap: 10px; align-items: center; }
+.vault-table .ft .ic { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; }
+.vault-table .ft .ic.video { background: rgba(239,59,59,0.10); color: var(--red-500); }
+.vault-table .ft .ic.audio { background: rgba(34,197,94,0.10); color: #16a34a; }
+.vault-table .ft .ic.doc { background: rgba(30,64,175,0.10); color: var(--royal-600); }
+.vault-table .ft .ic.img { background: rgba(201,169,97,0.14); color: var(--gold-500); }
+.vault-table .ft .nm { font-size: 13px; font-weight: 600; }
+.vault-table .ft .meta { font-size: 11px; color: var(--text-tertiary); }
+.vault-table .seal { font-size: 10.5px; padding: 3px 8px; border-radius: 5px; font-weight: 700; letter-spacing: 0.04em; background: rgba(34,197,94,0.10); color: #15803d; display: inline-flex; gap: 5px; align-items: center; }
+.vault-table .seal::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.vault-table .seal.up { background: rgba(30,64,175,0.10); color: var(--royal-600); }
+
+/* === Messages === */
+.msg-layout { display: grid; grid-template-columns: 320px 1fr; gap: 0; background: #fff; border: 1px solid var(--border-primary); border-radius: 12px; overflow: hidden; min-height: 600px; }
+.msg-list { border-right: 1px solid var(--border-primary); }
+.msg-list-head { padding: 14px 16px; border-bottom: 1px solid var(--border-secondary); display: flex; justify-content: space-between; align-items: center; }
+.msg-list-head h3 { font-size: 14px; font-weight: 700; margin: 0; }
+.msg-list-row { padding: 12px 16px; border-bottom: 1px solid var(--border-secondary); cursor: pointer; transition: background 0.15s; display: flex; gap: 12px; align-items: flex-start; }
+.msg-list-row:hover { background: var(--bg-secondary); }
+.msg-list-row.on { background: var(--bg-soft-2); }
+.msg-list-row .av { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.msg-list-row .info { flex: 1; min-width: 0; }
+.msg-list-row .head { display: flex; justify-content: space-between; align-items: baseline; }
+.msg-list-row .head .n { font-size: 13px; font-weight: 600; }
+.msg-list-row .head .t { font-size: 10.5px; color: var(--text-tertiary); }
+.msg-list-row .preview { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; }
+.msg-list-row .unread { background: var(--royal-500); color: #fff; font-size: 9.5px; padding: 1px 6px; border-radius: 999px; font-weight: 700; margin-left: 4px; }
+
+.msg-thread { display: flex; flex-direction: column; min-height: 600px; }
+.msg-thread-head { padding: 14px 18px; border-bottom: 1px solid var(--border-secondary); display: flex; gap: 12px; align-items: center; }
+.msg-thread-head .av { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #4d6fff, #1e40af); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.msg-thread-head .info .n { font-size: 14px; font-weight: 600; }
+.msg-thread-head .info .s { font-size: 11.5px; color: #15803d; display: inline-flex; gap: 5px; align-items: center; font-weight: 600; }
+.msg-thread-head .info .s::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #16a34a; }
+.msg-thread-head .actions { margin-left: auto; display: flex; gap: 6px; }
+.msg-thread-head .actions button { width: 34px; height: 34px; border-radius: 7px; background: var(--bg-secondary); display: grid; place-items: center; color: var(--text-secondary); border: 1px solid var(--border-primary); }
+.msg-thread-head .actions button.call { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
+
+.msg-msgs { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-secondary); }
+.msg-day { font-size: 10.5px; color: var(--text-tertiary); text-align: center; }
+.msg-msgs .b { padding: 10px 14px; border-radius: 14px; font-size: 13px; max-width: 70%; line-height: 1.45; }
+.msg-msgs .b.in { background: #fff; border: 1px solid var(--border-primary); border-bottom-left-radius: 4px; align-self: flex-start; }
+.msg-msgs .b.out { background: var(--navy-800); color: #fff; border-bottom-right-radius: 4px; align-self: flex-end; }
+.msg-msgs .b-doc { background: #fff; border: 1px solid var(--border-primary); padding: 10px 12px; border-radius: 12px; display: flex; gap: 10px; align-items: center; max-width: 280px; align-self: flex-start; }
+.msg-msgs .b-doc .ic { width: 32px; height: 32px; border-radius: 8px; background: rgba(239,59,59,0.10); color: var(--red-500); display: grid; place-items: center; flex-shrink: 0; }
+.msg-msgs .b-doc .nm { font-size: 12.5px; font-weight: 600; }
+.msg-msgs .b-doc .sz { font-size: 10.5px; color: var(--text-tertiary); }
+.msg-msgs .ts { font-size: 10px; color: var(--text-muted); padding: 0 6px; }
+.msg-input { padding: 12px 18px; background: #fff; border-top: 1px solid var(--border-secondary); display: flex; gap: 10px; align-items: center; }
+.msg-input .att { width: 34px; height: 34px; border-radius: 7px; background: var(--bg-secondary); display: grid; place-items: center; color: var(--text-secondary); }
+.msg-input input { flex: 1; height: 38px; background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 999px; padding: 0 16px; font: inherit; font-size: 13px; outline: 0; }
+.msg-input .snd { width: 38px; height: 38px; border-radius: 50%; background: var(--navy-800); color: #fff; display: grid; place-items: center; }
+
+/* === Documents === */
+.doc-templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.doc-tpl {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: 12px; padding: 18px;
+  cursor: pointer; transition: all 0.18s;
+}
+.doc-tpl:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--royal-500); }
+.doc-tpl .ic { width: 40px; height: 40px; border-radius: 10px; background: rgba(30,64,175,0.10); color: var(--royal-600); display: grid; place-items: center; margin-bottom: 12px; }
+.doc-tpl .ic.gold { background: rgba(201,169,97,0.14); color: var(--gold-500); }
+.doc-tpl .ic.red { background: rgba(239,59,59,0.10); color: var(--red-500); }
+.doc-tpl h3 { font-size: 14px; font-weight: 700; margin: 0; letter-spacing: -0.005em; }
+.doc-tpl p { font-size: 12px; color: var(--text-tertiary); margin: 4px 0 12px; line-height: 1.5; }
+.doc-tpl .meta { font-size: 11px; color: var(--text-tertiary); display: flex; gap: 12px; padding-top: 10px; border-top: 1px solid var(--border-secondary); }
+
+/* === Notifications view === */
+.notif-section { display: flex; flex-direction: column; gap: 8px; }
+.notif-row {
+  background: #fff; border: 1px solid var(--border-primary); border-radius: 10px; padding: 14px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.notif-row.unread { border-left: 3px solid var(--royal-500); }
+.notif-row .ic { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; }
+.notif-row .ic.red { background: rgba(239,59,59,0.10); color: var(--red-500); }
+.notif-row .ic.green { background: rgba(34,197,94,0.10); color: #16a34a; }
+.notif-row .ic.gold { background: rgba(201,169,97,0.14); color: var(--gold-500); }
+.notif-row .ic.blue { background: rgba(30,64,175,0.10); color: var(--royal-600); }
+.notif-row .info { flex: 1; min-width: 0; }
+.notif-row .t { font-size: 13px; font-weight: 600; }
+.notif-row .s { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; line-height: 1.5; }
+.notif-row .link { font-size: 11.5px; color: var(--royal-600); font-weight: 600; margin-top: 4px; display: inline-block; }
+.notif-row .when { font-size: 11px; color: var(--text-muted); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 80px);
+  background: var(--navy-800); color: #fff; padding: 12px 18px; border-radius: 12px;
+  font-size: 13px; font-weight: 500; display: flex; gap: 10px; align-items: center;
+  box-shadow: 0 14px 40px rgba(15,28,77,0.30); z-index: 100;
+  transition: transform 0.4s cubic-bezier(0.2,0.7,0.2,1);
+}
+.toast.show { transform: translate(-50%, 0); }
+.toast .check { width: 20px; height: 20px; border-radius: 50%; background: rgba(74,222,128,0.30); color: #4ade80; display: grid; place-items: center; }
+
+/* Responsive */
+@media (max-width: 1280px) {
+  :root { --rail-w: 0px; }
+  .rail { display: none; }
+}
+@media (max-width: 1100px) {
+  .dash-cols { grid-template-columns: 1fr; }
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .lawyers-grid { grid-template-columns: 1fr; }
+  .find-layout { grid-template-columns: 1fr; }
+  .filter-side { position: relative; top: 0; }
+  .doc-templates { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 820px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .topbar { padding: 0 16px; }
+  .content { padding: 16px; }
+  .hero-strip { grid-template-columns: 1fr 1fr; }
+  .sos-grid { grid-template-columns: 1fr; }
+  .workflow-steps { grid-template-columns: 1fr 1fr 1fr; }
+  .workflow-steps::before { display: none; }
+  .qa-grid { grid-template-columns: 1fr; }
+  .vault-stats, .kpi-strip { grid-template-columns: 1fr 1fr; }
+  .lawyers-grid { grid-template-columns: 1fr; }
+  .doc-templates { grid-template-columns: 1fr; }
+  .msg-layout { grid-template-columns: 1fr; }
+  .msg-list { display: none; }
+}
+</style>
+</head>
+<body data-screen-label="User Dashboard">
+
+<div class="app-shell">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <a href="index.html" class="mark" style="text-decoration:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V7l8-4z"/></svg>
+      </a>
+      <div class="name">Lawyer Sathi</div>
+      <button class="ws-switch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7l5-5 5 5M17 17l-5 5-5-5"/></svg></button>
+    </div>
+
+    <div class="workspace">
+      <div class="av">P</div>
+      <div class="info">
+        <div class="t">Priya Mehta</div>
+        <div class="s">Sathi Plus · Delhi</div>
+      </div>
+      <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7l5-5 5 5M17 17l-5 5-5-5"/></svg>
+    </div>
+
+    <div class="sb-nav">
+      <div class="sb-item active" data-view="dashboard">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+        Dashboard
+      </div>
+      <div class="sb-item" data-view="sos">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/></svg></span>
+        SOS Center
+        <span class="b red">Armed</span>
+      </div>
+      <div class="sb-item" data-view="find">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        Find Lawyers
+      </div>
+      <div class="sb-item" data-view="messages">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8 8 0 0 1-15 4L3 21l5.5-3a8 8 0 1 0 12.5-6.5z"/></svg></span>
+        Messages
+        <span class="b new">2</span>
+      </div>
+      <div class="sb-item" data-view="vault">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 4v16"/></svg></span>
+        Evidence Vault
+      </div>
+      <a class="sb-item" href="video-call.html">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/></svg></span>
+        Video Calls
+      </a>
+      <div class="sb-item" data-view="documents">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+        Documents
+      </div>
+
+      <div class="sb-group">Account</div>
+      <a class="sb-item" href="subscription.html">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+        Wallet & Billing
+      </a>
+      <a class="sb-item" href="subscription.html">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.6 7.6h8l-6.5 4.8 2.5 7.6L12 17.3 5.4 22l2.5-7.6L1.4 9.6h8z"/></svg></span>
+        Subscription
+        <span class="b gold">Plus</span>
+      </a>
+      <div class="sb-item" data-view="notifications">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+        Notifications
+        <span class="b">4</span>
+      </div>
+      <div class="sb-item" data-view="settings">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.36.16.62.5.8.91"/></svg></span>
+        Settings
+      </div>
+    </div>
+
+    <div class="sb-foot">
+      <div class="av">P</div>
+      <div class="info">
+        <div class="n">Priya Mehta</div>
+        <div class="s">priya@example.com</div>
+      </div>
+      <button class="tb-icon-btn" style="width:28px; height:28px; border-radius:6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/></svg>
+      </button>
+    </div>
+    <div class="role-switch">
+      <a href="lawyer-dashboard.html">→ Lawyer console</a>
+      <a href="admin-panel.html">→ Admin panel</a>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="tb-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input placeholder="Search lawyers, cases, documents, evidence…" />
+        <span class="kbd">⌘K</span>
+      </div>
+      <div class="tb-right">
+        <span class="tb-pill"><span class="d"></span>Protection active</span>
+        <a class="tb-pill wallet" href="subscription.html" style="text-decoration:none;"><span class="d"></span>₹2,840 · 1,840 ST</a>
+        <button class="tb-icon-btn" id="notifTopBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="badge">4</span>
+        </button>
+        <button class="tb-icon-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.36.16.62.5.8.91"/></svg>
+        </button>
+        <button class="tb-avatar">
+          <span class="av">P</span>
+          <span class="name">Priya</span>
+          <svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENT ROW (content + rail) -->
+    <div class="content-row">
+      <div class="content">
+
+        <!-- ============= DASHBOARD VIEW ============= -->
+        <section class="view active" data-view="dashboard">
+
+          <div class="page-head">
+            <div>
+              <div class="lbl">Mon, 19 May 2026</div>
+              <h1>Good evening, Priya.</h1>
+              <p class="sub">Your protection is active. Here's what's happening across your account.</p>
+            </div>
+            <div style="display:flex; gap: 10px;">
+              <button class="btn-sec"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>New case</button>
+              <button class="btn-prm" onclick="setView('find')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Find a lawyer</button>
+            </div>
+          </div>
+
+          <!-- Protection hero -->
+          <div class="hero-protection">
+            <div class="row">
+              <div style="max-width: 560px;">
+                <span class="lbl">Protection · Active</span>
+                <h2>You're covered, 24×7.</h2>
+                <p>3 verified lawyers within 5 km are online. Your evidence vault is sealed and encrypted. Press SOS anytime — average response 26 seconds.</p>
+              </div>
+              <div class="actions">
+                <button class="btn-red-on-dark" onclick="setView('sos')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg>
+                  Trigger SOS
+                </button>
+                <button class="btn-ghost-on-dark" onclick="setView('sos')">View SOS center →</button>
+              </div>
+            </div>
+            <div class="hero-strip">
+              <div class="item"><div class="l">Coverage</div><div class="v">India-wide<span class="ok">●</span></div></div>
+              <div class="item"><div class="l">Active lawyers nearby</div><div class="v">3</div></div>
+              <div class="item"><div class="l">Plan</div><div class="v">Sathi Plus</div></div>
+              <div class="item"><div class="l">Renews</div><div class="v">18 Jun</div></div>
+            </div>
+          </div>
+
+          <!-- KPI strip -->
+          <div class="kpi-strip">
+            <div class="kpi">
+              <div class="l"><span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>Active cases</div>
+              <div class="v">1</div>
+              <div class="d dim">Section 41A · Adv. Sharma</div>
+            </div>
+            <div class="kpi">
+              <div class="l"><span class="ic" style="background:rgba(239,59,59,0.10); color:var(--red-500);"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg></span>SOS this year</div>
+              <div class="v">3 <span style="font-size:12px; color:var(--text-tertiary); font-weight:500;">used</span></div>
+              <div class="d up">∞ remaining · Plus</div>
+            </div>
+            <div class="kpi">
+              <div class="l"><span class="ic" style="background:rgba(34,197,94,0.10); color:#16a34a;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></span>Vault size</div>
+              <div class="v">1.4 GB</div>
+              <div class="d dim">14 files · 2 cases</div>
+            </div>
+            <div class="kpi">
+              <div class="l"><span class="ic" style="background:rgba(201,169,97,0.14); color:var(--gold-500);"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/></svg></span>Saved this year</div>
+              <div class="v">₹38,400</div>
+              <div class="d up">vs market rate</div>
+            </div>
+          </div>
+
+          <!-- Dashboard two columns -->
+          <div class="dash-cols">
+            <div>
+              <!-- Active case -->
+              <div class="surface" style="margin-bottom: 18px;">
+                <div class="surface-head">
+                  <div><h2>Active case</h2><div class="sub">Last update 2 minutes ago</div></div>
+                  <button class="btn-sec">View all cases</button>
+                </div>
+                <div class="surface-body">
+                  <div class="case-card">
+                    <div class="lawyer-av" style="background: linear-gradient(135deg, #4d6fff, #1e40af);">AS<span class="vr">✓</span></div>
+                    <div class="info">
+                      <div class="head-row">
+                        <span class="ttl">Section 41A response · Connaught Place</span>
+                        <span class="id">#CS-2614</span>
+                        <span class="status-pill in">In progress</span>
+                      </div>
+                      <div class="meta">Adv. Arjun Sharma · Criminal · opened 19 May 21:34</div>
+
+                      <div class="progress-line">
+                        <span class="step done"><span class="d"></span><span class="name">SOS</span></span>
+                        <span class="l-conn done"></span>
+                        <span class="step done"><span class="d"></span><span class="name">Lawyer matched</span></span>
+                        <span class="l-conn done"></span>
+                        <span class="step done"><span class="d"></span><span class="name">Evidence sealed</span></span>
+                        <span class="l-conn done"></span>
+                        <span class="step now"><span class="d"></span><span class="name">Magistrate appearance</span></span>
+                        <span class="l-conn"></span>
+                        <span class="step"><span class="d"></span><span class="name">Closed</span></span>
+                      </div>
+
+                      <div class="actions">
+                        <a class="btn-sm-on pri" href="video-call.html"><svg width="12" height="12" style="vertical-align:-1px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/></svg> Join call (10:00)</a>
+                        <button class="btn-sm-on gho" onclick="setView('messages')">Open chat</button>
+                        <button class="btn-sm-on gho" onclick="setView('vault')">Evidence (3)</button>
+                        <button class="btn-sm-on gho">Notes</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Activity timeline -->
+              <div class="surface" style="margin-bottom: 18px;">
+                <div class="surface-head">
+                  <div><h2>Recent activity</h2><div class="sub">Across all cases</div></div>
+                  <button class="btn-sec">Filter ▾</button>
+                </div>
+                <div class="surface-body" style="padding-top: 8px;">
+                  <div class="timeline">
+                    <div class="tl-item">
+                      <div class="dot red"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg></div>
+                      <div class="text">
+                        <div class="t">SOS triggered · Section 41A</div>
+                        <div class="s">Connaught Place · matched Adv. Arjun Sharma in 22 seconds.</div>
+                      </div>
+                      <div class="when">19 May, 21:34</div>
+                    </div>
+                    <div class="tl-item">
+                      <div class="dot blue"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/></svg></div>
+                      <div class="text">
+                        <div class="t">Video consultation completed · 24 min</div>
+                        <div class="s">Adv. Sharma sent Section 41A response template. Sealed in vault.</div>
+                      </div>
+                      <div class="when">19 May, 22:08</div>
+                    </div>
+                    <div class="tl-item">
+                      <div class="dot green"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></div>
+                      <div class="text">
+                        <div class="t">3 pieces of evidence sealed</div>
+                        <div class="s">sos_clip_001.mp4 · audio_log.m4a · FIR_draft.pdf · SHA-256 verified.</div>
+                      </div>
+                      <div class="when">19 May, 22:15</div>
+                    </div>
+                    <div class="tl-item">
+                      <div class="dot gold"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+                      <div class="text">
+                        <div class="t">Magistrate appearance scheduled · 22 May 10:30</div>
+                        <div class="s">Adv. Sharma will join via video. You'll get a reminder 30 min before.</div>
+                      </div>
+                      <div class="when">20 May, 09:14</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recent evidence -->
+              <div class="surface">
+                <div class="surface-head">
+                  <div><h2>Recent evidence uploads</h2><div class="sub">Sealed in your encrypted vault</div></div>
+                  <button class="btn-sec" onclick="setView('vault')">Open vault →</button>
+                </div>
+                <div class="surface-body" style="padding-top: 14px;">
+                  <table class="vault-table" style="border: 0; box-shadow: none;">
+                    <thead>
+                      <tr><th>File</th><th>Case</th><th>Sealed</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><div class="ft"><span class="ic video"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="14" rx="2"/><circle cx="12" cy="10" r="3"/></svg></span><div><div class="nm">sos_clip_001.mp4</div><div class="meta">142 MB · 4:12</div></div></div></td>
+                        <td><span style="font-family:ui-monospace,monospace; font-size:11px; color:var(--text-tertiary);">#CS-2614</span></td>
+                        <td><span style="font-size:11.5px;">22:08 · SHA-256 ✓</span></td>
+                        <td><span class="seal">Sealed</span></td>
+                      </tr>
+                      <tr>
+                        <td><div class="ft"><span class="ic audio"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 1 3 3v8a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3z"/><path d="M19 10a7 7 0 0 1-14 0"/></svg></span><div><div class="nm">audio_log.m4a</div><div class="meta">12 MB · 2:14</div></div></div></td>
+                        <td><span style="font-family:ui-monospace,monospace; font-size:11px; color:var(--text-tertiary);">#CS-2614</span></td>
+                        <td><span style="font-size:11.5px;">22:09 · SHA-256 ✓</span></td>
+                        <td><span class="seal">Sealed</span></td>
+                      </tr>
+                      <tr>
+                        <td><div class="ft"><span class="ic doc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><div><div class="nm">FIR_draft_section_41A.pdf</div><div class="meta">320 KB</div></div></div></td>
+                        <td><span style="font-family:ui-monospace,monospace; font-size:11px; color:var(--text-tertiary);">#CS-2614</span></td>
+                        <td><span style="font-size:11.5px;">22:15 · SHA-256 ✓</span></td>
+                        <td><span class="seal">Sealed</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <!-- Quick actions -->
+              <div class="surface" style="margin-bottom: 18px;">
+                <div class="surface-head"><h2>Quick actions</h2></div>
+                <div class="surface-body" style="padding-top: 12px;">
+                  <div class="qa-grid">
+                    <div class="qa-card red" onclick="setView('sos')">
+                      <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg></span>
+                      <div class="t">Trigger SOS</div>
+                      <div class="s">15s match</div>
+                    </div>
+                    <div class="qa-card" onclick="setView('find')">
+                      <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+                      <div class="t">Find lawyer</div>
+                      <div class="s">4,200+ verified</div>
+                    </div>
+                    <a class="qa-card" href="video-call.html" style="text-decoration:none;">
+                      <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/></svg></span>
+                      <div class="t">Start video call</div>
+                      <div class="s">Schedule or live</div>
+                    </a>
+                    <div class="qa-card" onclick="setView('vault')">
+                      <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></span>
+                      <div class="t">Upload evidence</div>
+                      <div class="s">Sealed in seconds</div>
+                    </div>
+                    <div class="qa-card gold" onclick="setView('documents')">
+                      <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+                      <div class="t">Legal doc template</div>
+                      <div class="s">12 templates</div>
+                    </div>
+                    <div class="qa-card" onclick="setView('messages')">
+                      <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8 8 0 0 1-15 4L3 21l5.5-3a8 8 0 1 0 12.5-6.5z"/></svg></span>
+                      <div class="t">Messages</div>
+                      <div class="s">2 unread</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Upcoming -->
+              <div class="surface" style="margin-bottom: 18px;">
+                <div class="surface-head">
+                  <div><h2>Upcoming</h2><div class="sub">Next 7 days</div></div>
+                </div>
+                <div class="surface-body" style="padding-top: 4px;">
+                  <div class="upcoming-row">
+                    <div class="time"><div class="h">10:00</div><div class="d">Tue 20</div></div>
+                    <div class="body">
+                      <div class="t">Police station appearance</div>
+                      <div class="s">Connaught Place PS · <b>Adv. Sharma</b> joining via video</div>
+                    </div>
+                    <a class="btn-mini" href="video-call.html" style="text-decoration:none;">Join →</a>
+                  </div>
+                  <div class="upcoming-row">
+                    <div class="time"><div class="h">14:00</div><div class="d">Tue 20</div></div>
+                    <div class="body">
+                      <div class="t">Follow-up consultation</div>
+                      <div class="s">30 min · <b>Adv. Sharma</b> · pre-paid via wallet</div>
+                    </div>
+                    <a class="btn-mini" href="video-call.html" style="text-decoration:none;">Open</a>
+                  </div>
+                  <div class="upcoming-row">
+                    <div class="time"><div class="h">10:30</div><div class="d">Thu 22</div></div>
+                    <div class="body">
+                      <div class="t">Magistrate hearing</div>
+                      <div class="s">Patiala House Court · <b>Adv. Sharma</b> physically present</div>
+                    </div>
+                    <button class="btn-mini">Brief</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Legal recommendations -->
+              <div class="surface">
+                <div class="surface-head"><h2>Recommendations</h2><div class="sub" style="margin-left:auto; font-size:10.5px;">AI-assisted</div></div>
+                <div class="surface-body" style="padding-top: 12px;">
+                  <div class="rail-tip" style="margin-bottom: 10px;">
+                    <span class="ic">!</span>
+                    <div>
+                      <div class="t">Consider anticipatory bail application</div>
+                      <div class="s">Given the 41A response timeline, prepare an anticipatory bail draft before 22 May. Adv. Sharma can file in 24h.</div>
+                    </div>
+                  </div>
+                  <div class="rail-tip" style="margin-bottom: 10px; background: linear-gradient(135deg, rgba(30,64,175,0.05), rgba(30,64,175,0.01)); border-color: rgba(30,64,175,0.18);">
+                    <span class="ic" style="background:var(--royal-500);">i</span>
+                    <div>
+                      <div class="t">Add a family-law lawyer to favorites</div>
+                      <div class="s">3 verified family-law specialists in Delhi within 5 km of your home address. Avg. response 32s.</div>
+                    </div>
+                  </div>
+                  <div class="rail-tip">
+                    <span class="ic" style="background:#16a34a;">+</span>
+                    <div>
+                      <div class="t">Sathi Pro saves 30% on token packs</div>
+                      <div class="s">You'd save ~₹4,200/year based on usage. Includes 2 free 60-min consults monthly.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= SOS CENTER VIEW ============= -->
+        <section class="view" data-view="sos">
+          <div class="page-head">
+            <div>
+              <div class="lbl">SOS Center · operational</div>
+              <h1>Emergency response system</h1>
+              <p class="sub">Live status of your protection. All channels green — you can trigger SOS from anywhere in this app, your phone hardware shortcut, or the browser keyboard shortcut.</p>
+            </div>
+            <button class="btn-red" id="triggerSosBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg>
+              Trigger SOS now
+            </button>
+          </div>
+
+          <div class="sos-grid">
+            <div>
+              <!-- Status card -->
+              <div class="sos-status-card" id="sosStatusCard">
+                <div class="top">
+                  <div class="state-ic" id="sosStateIc">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v5c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+                  </div>
+                  <div style="flex:1;">
+                    <h2 id="sosStateTitle">Protection armed</h2>
+                    <div class="state-lbl">Last drill <b>2 days ago</b> · 12-second response. Next test <b>21 May</b> at 10:00.</div>
+                  </div>
+                  <button class="btn-sec">Run a test SOS</button>
+                </div>
+
+                <div class="workflow-steps">
+                  <div class="wf-s done" id="wf1"><div class="num">1</div><div class="nm">Press SOS</div></div>
+                  <div class="wf-s done" id="wf2"><div class="num">2</div><div class="nm">Camera & audio</div></div>
+                  <div class="wf-s now" id="wf3"><div class="num">3</div><div class="nm">Cloud recording</div></div>
+                  <div class="wf-s" id="wf4"><div class="num">4</div><div class="nm">Lawyer matched</div></div>
+                  <div class="wf-s" id="wf5"><div class="num">5</div><div class="nm">Live call</div></div>
+                </div>
+
+                <div class="sos-meta-grid">
+                  <div class="m"><div class="l">Avg response (your last 3)</div><div class="v">22 seconds</div></div>
+                  <div class="m"><div class="l">Verified lawyers within 5 km</div><div class="v">3 online now</div></div>
+                  <div class="m"><div class="l">Hardware shortcut</div><div class="v">Power × 3 · enabled</div></div>
+                  <div class="m"><div class="l">Browser shortcut</div><div class="v">⌘⇧S · enabled</div></div>
+                </div>
+              </div>
+
+              <!-- SOS history table -->
+              <div class="surface" style="margin-top: 18px;">
+                <div class="surface-head">
+                  <div><h2>SOS history</h2><div class="sub">Your past emergency responses</div></div>
+                  <div style="font-size:12px; color:var(--text-tertiary);">3 in last 12 months</div>
+                </div>
+                <div class="surface-body">
+                  <div class="sos-history-row">
+                    <div class="av-tile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg></div>
+                    <div class="info">
+                      <div class="t">Section 41A · Connaught Place</div>
+                      <div class="s">Adv. Arjun Sharma · 22s response · 24 min call · sealed evidence</div>
+                    </div>
+                    <span class="res ok">Resolved</span>
+                    <div style="font-size:11px; color:var(--text-tertiary); margin-left:12px;">19 May 21:34</div>
+                  </div>
+                  <div class="sos-history-row">
+                    <div class="av-tile" style="background:rgba(30,64,175,0.06); color:var(--royal-600); border-color: rgba(30,64,175,0.15);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg></div>
+                    <div class="info">
+                      <div class="t">UPI fraud recovery</div>
+                      <div class="s">Adv. Vandana Reddy · 14s response · 32 min call · ₹1.2L recovered</div>
+                    </div>
+                    <span class="res ok">Resolved</span>
+                    <div style="font-size:11px; color:var(--text-tertiary); margin-left:12px;">10 May 14:20</div>
+                  </div>
+                  <div class="sos-history-row">
+                    <div class="av-tile" style="background:rgba(201,169,97,0.10); color:var(--gold-500); border-color: rgba(201,169,97,0.20);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg></div>
+                    <div class="info">
+                      <div class="t">Lease termination notice</div>
+                      <div class="s">Adv. Meera Patel · 28s response · 60 min consult · doc drafted</div>
+                    </div>
+                    <span class="res ok">Resolved</span>
+                    <div style="font-size:11px; color:var(--text-tertiary); margin-left:12px;">04 May 23:08</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <!-- Channels / status -->
+              <div class="surface sos-channels" style="margin-bottom: 18px;">
+                <div class="surface-head"><div><h2>Trigger channels</h2><div class="sub">All channels armed</div></div></div>
+                <div class="surface-body" style="padding-top: 4px;">
+                  <div class="sos-ch">
+                    <div class="ic green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M9 12l2 2 4-4"/></svg></div>
+                    <div class="info"><div class="t">In-app SOS button</div><div class="s on">Available on every screen</div></div>
+                    <span class="sw"></span>
+                  </div>
+                  <div class="sos-ch">
+                    <div class="ic green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="18" r="1.2" fill="currentColor"/></svg></div>
+                    <div class="info"><div class="t">Phone hardware shortcut</div><div class="s on">Power button · 3× press</div></div>
+                    <span class="sw"></span>
+                  </div>
+                  <div class="sos-ch">
+                    <div class="ic green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5l4 14M16 5l-4 14"/></svg></div>
+                    <div class="info"><div class="t">Browser keyboard shortcut</div><div class="s on">⌘⇧S in this tab</div></div>
+                    <span class="sw"></span>
+                  </div>
+                  <div class="sos-ch">
+                    <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 1 3 3v8a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3z"/><path d="M19 10a7 7 0 0 1-14 0"/></svg></div>
+                    <div class="info"><div class="t">Voice trigger</div><div class="s">"Hey Sathi, SOS" · iOS/Android</div></div>
+                    <span class="sw off"></span>
+                  </div>
+                  <div class="sos-ch">
+                    <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="8"/><circle cx="12" cy="12" r="3"/></svg></div>
+                    <div class="info"><div class="t">Apple Watch / Wear OS</div><div class="s">Long-press crown</div></div>
+                    <span class="sw off"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Emergency contacts notified -->
+              <div class="surface">
+                <div class="surface-head"><div><h2>Emergency contacts</h2><div class="sub">Notified during active SOS</div></div><button class="btn-sec" style="height:30px; padding:0 10px; font-size:12px;">Edit</button></div>
+                <div class="surface-body" style="padding-top: 4px;">
+                  <div class="sos-ch">
+                    <div class="ic" style="background:linear-gradient(135deg,#4d6fff,#1e40af); color:#fff; border:0;">RM</div>
+                    <div class="info"><div class="t">Rohit Mehta · Spouse</div><div class="s">+91 98112 23344</div></div>
+                    <span class="sw"></span>
+                  </div>
+                  <div class="sos-ch">
+                    <div class="ic" style="background:linear-gradient(135deg,#f4a37a,#d97757); color:#fff; border:0;">M</div>
+                    <div class="info"><div class="t">Mom</div><div class="s">+91 98765 11223</div></div>
+                    <span class="sw"></span>
+                  </div>
+                  <div class="sos-ch">
+                    <div class="ic" style="background:linear-gradient(135deg,#34d399,#059669); color:#fff; border:0;">RS</div>
+                    <div class="info"><div class="t">Adv. R. Sharma · Personal counsel</div><div class="s">+91 90123 45678</div></div>
+                    <span class="sw"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= FIND LAWYERS VIEW ============= -->
+        <section class="view" data-view="find">
+          <div class="page-head">
+            <div>
+              <div class="lbl">Marketplace · 4,287 verified</div>
+              <h1>Find a lawyer</h1>
+              <p class="sub">Every advocate is manually verified against the State Bar Council. Filter by specialty, jurisdiction, language, and availability.</p>
+            </div>
+          </div>
+
+          <div class="find-layout">
+            <!-- Filters -->
+            <aside class="filter-side">
+              <div class="filter-card">
+                <h4>Specialty</h4>
+                <label class="filter-row"><input type="checkbox" checked /><label>Criminal</label><span class="ct">1,142</span></label>
+                <label class="filter-row"><input type="checkbox" /><label>Family</label><span class="ct">880</span></label>
+                <label class="filter-row"><input type="checkbox" /><label>Cyber-fraud</label><span class="ct">412</span></label>
+                <label class="filter-row"><input type="checkbox" /><label>Property</label><span class="ct">726</span></label>
+                <label class="filter-row"><input type="checkbox" /><label>Corporate</label><span class="ct">385</span></label>
+                <label class="filter-row"><input type="checkbox" /><label>Consumer</label><span class="ct">222</span></label>
+                <label class="filter-row"><input type="checkbox" /><label>Tax / GST</label><span class="ct">198</span></label>
+              </div>
+              <div class="filter-card">
+                <h4>Jurisdiction</h4>
+                <label class="filter-row"><input type="checkbox" checked /><label>Delhi HC</label><span class="ct">412</span></label>
+                <label class="filter-row"><input type="checkbox" /><label>Tis Hazari</label><span class="ct">280</span></label>
+                <label class="filter-row"><input type="checkbox" /><label>Saket District</label><span class="ct">144</span></label>
+                <label class="filter-row"><input type="checkbox" /><label>Supreme Court</label><span class="ct">88</span></label>
+              </div>
+              <div class="filter-card">
+                <h4>Language</h4>
+                <label class="filter-row"><input type="checkbox" checked /><label>Hindi</label></label>
+                <label class="filter-row"><input type="checkbox" checked /><label>English</label></label>
+                <label class="filter-row"><input type="checkbox" /><label>Punjabi</label></label>
+                <label class="filter-row"><input type="checkbox" /><label>Marathi</label></label>
+              </div>
+              <div class="filter-card">
+                <h4>Rating</h4>
+                <div class="filter-rating">
+                  <button class="r on">4.5+</button>
+                  <button class="r">4.0+</button>
+                  <button class="r">3.5+</button>
+                  <button class="r">Any</button>
+                </div>
+              </div>
+              <div class="filter-card">
+                <h4>Price (15 min)</h4>
+                <div style="font-size: 12.5px; margin-bottom: 6px; display:flex; justify-content:space-between;"><span>₹500</span><span><b>₹500 – ₹2,000</b></span><span>₹2k+</span></div>
+                <input type="range" min="500" max="2000" value="2000" style="width:100%; accent-color: var(--navy-800);" />
+              </div>
+              <div class="filter-card">
+                <h4>Availability</h4>
+                <label class="filter-row"><input type="checkbox" checked /><label>Online now</label></label>
+                <label class="filter-row"><input type="checkbox" /><label>Available within 30 min</label></label>
+                <label class="filter-row"><input type="checkbox" /><label>Accepts SOS</label></label>
+              </div>
+            </aside>
+
+            <!-- Results grid -->
+            <div>
+              <div class="lawyers-toolbar">
+                <div class="count"><b>247 lawyers</b> match your filters · <span style="color:#15803d; font-weight:600;">142 online now</span></div>
+                <div class="sort">
+                  <select>
+                    <option>Sort: Best match</option>
+                    <option>Highest rated</option>
+                    <option>Fastest response</option>
+                    <option>Price (low to high)</option>
+                    <option>Distance</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="lawyers-grid">
+                <a class="lawyer-card-w" href="lawyer-profile.html" style="text-decoration:none; color:inherit;">
+                  <div class="row1">
+                    <div class="av" style="background: linear-gradient(135deg, #4d6fff, #1e40af);">AS<span class="vr">✓</span></div>
+                    <div class="info">
+                      <div class="nm">Adv. Arjun Sharma</div>
+                      <div class="sub">Criminal · Delhi · 12 yrs</div>
+                      <div class="badges">
+                        <span class="bd gold">★ 4.9 · 214 reviews</span>
+                        <span class="bd bl">2.1 km</span>
+                      </div>
+                    </div>
+                    <span class="status-pill">Online</span>
+                  </div>
+                  <div class="stats">
+                    <div class="s"><div class="l">Response</div><div class="v">22s</div></div>
+                    <div class="s"><div class="l">Win rate</div><div class="v">94%</div></div>
+                    <div class="s"><div class="l">SOS price</div><div class="v">₹800</div></div>
+                  </div>
+                  <div class="cta-row">
+                    <span class="b gho">Profile</span>
+                    <span class="b pri">Message</span>
+                    <span class="b gold">Book</span>
+                  </div>
+                </a>
+
+                <div class="lawyer-card-w" onclick="window.location.href='lawyer-profile.html'">
+                  <div class="row1">
+                    <div class="av" style="background: linear-gradient(135deg, #f4a37a, #d97757);">MP<span class="vr">✓</span></div>
+                    <div class="info">
+                      <div class="nm">Adv. Meera Patel</div>
+                      <div class="sub">Family · Delhi · 8 yrs</div>
+                      <div class="badges">
+                        <span class="bd gold">★ 4.8 · 132 reviews</span>
+                        <span class="bd bl">3.4 km</span>
+                      </div>
+                    </div>
+                    <span class="status-pill">Online</span>
+                  </div>
+                  <div class="stats">
+                    <div class="s"><div class="l">Response</div><div class="v">34s</div></div>
+                    <div class="s"><div class="l">Win rate</div><div class="v">88%</div></div>
+                    <div class="s"><div class="l">SOS price</div><div class="v">₹700</div></div>
+                  </div>
+                  <div class="cta-row"><span class="b gho">Profile</span><span class="b pri">Message</span><span class="b gold">Book</span></div>
+                </div>
+
+                <div class="lawyer-card-w" onclick="window.location.href='lawyer-profile.html'">
+                  <div class="row1">
+                    <div class="av" style="background: linear-gradient(135deg, #34d399, #059669);">VR<span class="vr">✓</span></div>
+                    <div class="info">
+                      <div class="nm">Adv. Vandana Reddy</div>
+                      <div class="sub">Cyber · Hyderabad · 6 yrs</div>
+                      <div class="badges">
+                        <span class="bd gold">★ 4.9 · 96 reviews</span>
+                        <span class="bd bl">Remote</span>
+                      </div>
+                    </div>
+                    <span class="status-pill">Online</span>
+                  </div>
+                  <div class="stats">
+                    <div class="s"><div class="l">Response</div><div class="v">14s</div></div>
+                    <div class="s"><div class="l">Win rate</div><div class="v">91%</div></div>
+                    <div class="s"><div class="l">SOS price</div><div class="v">₹950</div></div>
+                  </div>
+                  <div class="cta-row"><span class="b gho">Profile</span><span class="b pri">Message</span><span class="b gold">Book</span></div>
+                </div>
+
+                <div class="lawyer-card-w" onclick="window.location.href='lawyer-profile.html'">
+                  <div class="row1">
+                    <div class="av" style="background: linear-gradient(135deg, #d4b97a, #c9a961); color:#0a1437;">RK<span class="vr">✓</span></div>
+                    <div class="info">
+                      <div class="nm">Adv. Rohan Kapoor</div>
+                      <div class="sub">Corporate · Mumbai · 15 yrs</div>
+                      <div class="badges">
+                        <span class="bd gold">★ 5.0 · 380 reviews · Featured</span>
+                      </div>
+                    </div>
+                    <span class="status-pill" style="background:rgba(201,169,97,0.14); color:#8c6f2a;"><span style="background:var(--gold-500); width:5px; height:5px; border-radius:50%; box-shadow:0 0 0 3px rgba(201,169,97,0.20);"></span>Premium</span>
+                  </div>
+                  <div class="stats">
+                    <div class="s"><div class="l">Response</div><div class="v">12 min</div></div>
+                    <div class="s"><div class="l">Win rate</div><div class="v">96%</div></div>
+                    <div class="s"><div class="l">SOS price</div><div class="v">₹2,400</div></div>
+                  </div>
+                  <div class="cta-row"><span class="b gho">Profile</span><span class="b pri">Message</span><span class="b gold">Book</span></div>
+                </div>
+
+                <div class="lawyer-card-w" onclick="window.location.href='lawyer-profile.html'">
+                  <div class="row1">
+                    <div class="av" style="background: linear-gradient(135deg, #a78bfa, #7c3aed);">SG<span class="vr">✓</span></div>
+                    <div class="info">
+                      <div class="nm">Adv. Sneha Gupta</div>
+                      <div class="sub">Family · Mumbai · 9 yrs</div>
+                      <div class="badges">
+                        <span class="bd gold">★ 4.7 · 144 reviews</span>
+                        <span class="bd bl">Remote</span>
+                      </div>
+                    </div>
+                    <span class="status-pill" style="background:rgba(201,169,97,0.14); color:#8c6f2a;"><span style="background:var(--gold-500); width:5px; height:5px; border-radius:50%;"></span>30 min away</span>
+                  </div>
+                  <div class="stats">
+                    <div class="s"><div class="l">Response</div><div class="v">42s</div></div>
+                    <div class="s"><div class="l">Win rate</div><div class="v">86%</div></div>
+                    <div class="s"><div class="l">SOS price</div><div class="v">₹750</div></div>
+                  </div>
+                  <div class="cta-row"><span class="b gho">Profile</span><span class="b pri">Message</span><span class="b gold">Book</span></div>
+                </div>
+
+                <div class="lawyer-card-w" onclick="window.location.href='lawyer-profile.html'">
+                  <div class="row1">
+                    <div class="av" style="background: linear-gradient(135deg, #fbbf24, #d97706);">VP<span class="vr">✓</span></div>
+                    <div class="info">
+                      <div class="nm">Adv. Vinayak Pillai</div>
+                      <div class="sub">Cyber · IP · Kochi · 7 yrs</div>
+                      <div class="badges">
+                        <span class="bd gold">★ 4.8 · 88 reviews</span>
+                        <span class="bd bl">Remote</span>
+                      </div>
+                    </div>
+                    <span class="status-pill">Online</span>
+                  </div>
+                  <div class="stats">
+                    <div class="s"><div class="l">Response</div><div class="v">28s</div></div>
+                    <div class="s"><div class="l">Win rate</div><div class="v">89%</div></div>
+                    <div class="s"><div class="l">SOS price</div><div class="v">₹650</div></div>
+                  </div>
+                  <div class="cta-row"><span class="b gho">Profile</span><span class="b pri">Message</span><span class="b gold">Book</span></div>
+                </div>
+              </div>
+
+              <div style="text-align:center; margin-top: 22px; font-size: 12.5px; color: var(--text-tertiary);">
+                Showing 6 of 247 · <a href="#" style="color:var(--royal-600); font-weight:600;">Load more</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= MESSAGES VIEW ============= -->
+        <section class="view" data-view="messages">
+          <div class="page-head">
+            <div>
+              <div class="lbl">Messages</div>
+              <h1>Encrypted threads</h1>
+              <p class="sub">All chats are attorney-client privileged, AES-256 encrypted, and saved to your case file.</p>
+            </div>
+            <button class="btn-prm">+ New message</button>
+          </div>
+
+          <div class="msg-layout">
+            <!-- List -->
+            <div class="msg-list">
+              <div class="msg-list-head">
+                <h3>Inbox · 3</h3>
+                <button class="btn-sec" style="height:28px; padding:0 10px; font-size:11.5px;">Filter</button>
+              </div>
+              <div class="msg-list-row on">
+                <div class="av" style="background: linear-gradient(135deg, #4d6fff, #1e40af);">AS</div>
+                <div class="info">
+                  <div class="head"><span class="n">Adv. Arjun Sharma <span class="unread">2</span></span><span class="t">2m</span></div>
+                  <div class="preview">Confirm in writing only — request a Section 41A notice. I'll send you a template now.</div>
+                </div>
+              </div>
+              <div class="msg-list-row">
+                <div class="av" style="background: linear-gradient(135deg, #f4a37a, #d97757);">MP</div>
+                <div class="info">
+                  <div class="head"><span class="n">Adv. Meera Patel</span><span class="t">3d</span></div>
+                  <div class="preview">Lease termination notice sent. Landlord has 30 days to respond.</div>
+                </div>
+              </div>
+              <div class="msg-list-row">
+                <div class="av" style="background: linear-gradient(135deg, #34d399, #059669);">VR</div>
+                <div class="info">
+                  <div class="head"><span class="n">Adv. Vandana Reddy</span><span class="t">1w</span></div>
+                  <div class="preview">UPI fraud recovery completed. ₹1.2L credited. Closing case.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Thread -->
+            <div class="msg-thread">
+              <div class="msg-thread-head">
+                <div class="av">AS</div>
+                <div class="info">
+                  <div class="n">Adv. Arjun Sharma <span style="font-size:10.5px; background:var(--gold-500); color:#fff; padding:1px 5px; border-radius:4px; font-weight:700; margin-left:4px;">BCI</span></div>
+                  <div class="s">Online · Criminal Law · #CS-2614</div>
+                </div>
+                <div class="actions">
+                  <button><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9V19a2 2 0 0 1-2.2 2 19 19 0 0 1-8.3-3 19 19 0 0 1-6-6 19 19 0 0 1-3-8.3A2 2 0 0 1 4.5 2H7a2 2 0 0 1 2 1.7c.1 1.2.4 2.3.8 3.3a2 2 0 0 1-.5 2L8 10a16 16 0 0 0 6 6l1-1.3a2 2 0 0 1 2-.5c1 .4 2.1.7 3.3.8A2 2 0 0 1 22 16.9z"/></svg></button>
+                  <a class="call" href="video-call.html" style="display:grid; place-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/></svg></a>
+                  <button><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+                </div>
+              </div>
+
+              <div class="msg-msgs">
+                <div class="msg-day">Today · 21:34</div>
+                <div style="font-size:11.5px; color:var(--text-tertiary); text-align:center; padding: 4px 0;"><svg width="11" height="11" style="vertical-align:-1px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Encrypted · attorney-client privileged</div>
+
+                <div class="b in">Hi Priya, I've reviewed your SOS recording. You did the right thing.</div>
+                <div class="ts" style="align-self:flex-start;">21:35</div>
+
+                <div class="b in">Don't make any statements without me on a call. If they ask you to "just sign for receipt," it's not what they say.</div>
+
+                <div class="b out">Understood. They're asking me to come in tomorrow at 10.</div>
+                <div class="ts" style="align-self:flex-end;">21:37 · ✓✓</div>
+
+                <div class="b in">Confirm in writing only — request a Section 41A notice. I'll send you a template now.</div>
+
+                <div class="b-doc">
+                  <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+                  <div><div class="nm">Section_41A_response.pdf</div><div class="sz">312 KB · sealed</div></div>
+                </div>
+
+                <div class="b out">Got it. Reading now.</div>
+                <div class="ts" style="align-self:flex-end;">21:42 · ✓✓</div>
+
+                <div class="b in">Perfect. I'll join the call tomorrow at 09:45. Stay calm.</div>
+              </div>
+
+              <div class="msg-input">
+                <button class="att"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12l-9 9a5 5 0 0 1-7-7l9-9a3 3 0 0 1 4 4l-9 9a1 1 0 1 1-1.4-1.4l8-8"/></svg></button>
+                <input placeholder="Message Adv. Sharma…" />
+                <button class="snd"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4l3 8-3 8z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= VAULT VIEW ============= -->
+        <section class="view" data-view="vault">
+          <div class="page-head">
+            <div>
+              <div class="lbl">Evidence Vault</div>
+              <h1>Sealed & encrypted</h1>
+              <p class="sub">Every file is biometric-locked, SHA-256 hashed, and stored with full chain-of-custody. Even Lawyer Sathi staff cannot read them.</p>
+            </div>
+            <button class="btn-prm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v14"/><path d="M5 12l7-7 7 7"/><path d="M5 21h14"/></svg>Upload file</button>
+          </div>
+
+          <div class="vault-stats">
+            <div class="kpi"><div class="l">Total files</div><div class="v">14</div><div class="d dim">across 2 active cases</div></div>
+            <div class="kpi"><div class="l">Storage used</div><div class="v">1.4 GB</div><div class="d dim">of 10 GB · Plus</div></div>
+            <div class="kpi"><div class="l">Sealed today</div><div class="v">3</div><div class="d up">All SHA-256 verified</div></div>
+            <div class="kpi"><div class="l">Pending review</div><div class="v">1</div><div class="d dim">uploading 64%</div></div>
+          </div>
+
+          <div class="vault-tabs">
+            <button class="on">All (14)</button>
+            <button>Video</button>
+            <button>Audio</button>
+            <button>Documents</button>
+            <button>Photos</button>
+            <button>Sealed</button>
+          </div>
+
+          <div class="vault-toolbar">
+            <div style="font-size:12.5px; color:var(--text-tertiary);">Sorted by case · grouped by month</div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-sec" style="height:32px; font-size:12px;">Filter</button>
+              <button class="btn-sec" style="height:32px; font-size:12px;">Sort: Newest</button>
+            </div>
+          </div>
+
+          <div style="background:#fff; border:1px solid var(--border-primary); border-radius:12px; padding: 14px 18px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div style="font-size:13.5px; font-weight:700;">📁 #CS-2614 · Section 41A response</div>
+              <div style="font-size:11.5px; color:var(--text-tertiary); margin-top:2px;">Adv. Arjun Sharma · 8 files · sealed today</div>
+            </div>
+            <span class="seal" style="background:rgba(34,197,94,0.10); color:#15803d; font-size:10.5px; padding:3px 8px; border-radius:5px; font-weight:700; letter-spacing:0.04em;">Active case</span>
+          </div>
+
+          <table class="vault-table">
+            <thead>
+              <tr><th style="padding-left:20px;">File</th><th>Case</th><th>Sealed</th><th>Hash</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding-left:20px;"><div class="ft"><span class="ic video"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="14" rx="2"/><circle cx="12" cy="10" r="3"/></svg></span><div><div class="nm">sos_clip_001.mp4</div><div class="meta">142 MB · 4 min 12 sec</div></div></div></td>
+                <td><span style="font-family:ui-monospace,monospace; font-size:11px; color:var(--text-tertiary);">#CS-2614</span></td>
+                <td><span style="font-size:11.5px;">19 May 22:08</span></td>
+                <td><span style="font-family:ui-monospace,monospace; font-size:10.5px; color:var(--text-tertiary);">a3f2…b71d</span></td>
+                <td><span class="seal">Sealed</span></td>
+                <td><button style="font-size:11px; color:var(--royal-600); font-weight:600;">View ▾</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:20px;"><div class="ft"><span class="ic audio"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 1 3 3v8a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3z"/><path d="M19 10a7 7 0 0 1-14 0"/></svg></span><div><div class="nm">audio_log.m4a</div><div class="meta">12 MB · 2 min 14 sec</div></div></div></td>
+                <td><span style="font-family:ui-monospace,monospace; font-size:11px; color:var(--text-tertiary);">#CS-2614</span></td>
+                <td><span style="font-size:11.5px;">19 May 22:09</span></td>
+                <td><span style="font-family:ui-monospace,monospace; font-size:10.5px; color:var(--text-tertiary);">e9d1…f4c2</span></td>
+                <td><span class="seal">Sealed</span></td>
+                <td><button style="font-size:11px; color:var(--royal-600); font-weight:600;">View ▾</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:20px;"><div class="ft"><span class="ic doc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><div><div class="nm">FIR_draft_section_41A.pdf</div><div class="meta">320 KB</div></div></div></td>
+                <td><span style="font-family:ui-monospace,monospace; font-size:11px; color:var(--text-tertiary);">#CS-2614</span></td>
+                <td><span style="font-size:11.5px;">19 May 22:15</span></td>
+                <td><span style="font-family:ui-monospace,monospace; font-size:10.5px; color:var(--text-tertiary);">7c4a…29e8</span></td>
+                <td><span class="seal">Sealed</span></td>
+                <td><button style="font-size:11px; color:var(--royal-600); font-weight:600;">View ▾</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:20px;"><div class="ft"><span class="ic img"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="14" rx="2"/><circle cx="12" cy="10" r="3"/></svg></span><div><div class="nm">evidence_photo_001.jpg</div><div class="meta">2.1 MB · 4032×3024</div></div></div></td>
+                <td><span style="font-family:ui-monospace,monospace; font-size:11px; color:var(--text-tertiary);">#CS-2614</span></td>
+                <td><span style="font-size:11.5px;">19 May 22:16</span></td>
+                <td><span style="font-family:ui-monospace,monospace; font-size:10.5px; color:var(--text-tertiary);">b8e4…d12f</span></td>
+                <td><span class="seal up">Uploading 64%</span></td>
+                <td><button style="font-size:11px; color:var(--royal-600); font-weight:600;">View ▾</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:20px;"><div class="ft"><span class="ic doc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><div><div class="nm">verified.json</div><div class="meta">2.4 KB · chain-of-custody</div></div></div></td>
+                <td><span style="font-family:ui-monospace,monospace; font-size:11px; color:var(--text-tertiary);">#CS-2614</span></td>
+                <td><span style="font-size:11.5px;">19 May 22:15</span></td>
+                <td><span style="font-family:ui-monospace,monospace; font-size:10.5px; color:var(--text-tertiary);">SHA-256 ✓</span></td>
+                <td><span class="seal">Manifest</span></td>
+                <td><button style="font-size:11px; color:var(--royal-600); font-weight:600;">View ▾</button></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="background:#fff; border:1px solid var(--border-primary); border-radius:12px; padding: 14px 18px; display:flex; justify-content:space-between; align-items:center; margin: 20px 0 10px;">
+            <div>
+              <div style="font-size:13.5px; font-weight:700;">📁 #CS-2495 · UPI fraud recovery</div>
+              <div style="font-size:11.5px; color:var(--text-tertiary); margin-top:2px;">Adv. Vandana Reddy · 4 files · closed 12 May</div>
+            </div>
+            <span style="font-size:10.5px; padding:3px 8px; border-radius:5px; font-weight:700; background:var(--bg-secondary); color:var(--text-tertiary);">Closed</span>
+          </div>
+          <table class="vault-table">
+            <tbody>
+              <tr>
+                <td style="padding-left:20px;"><div class="ft"><span class="ic doc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><div><div class="nm">bank_statement_april.pdf</div><div class="meta">1.2 MB</div></div></div></td>
+                <td colspan="2"><span style="font-size:11.5px; color:var(--text-tertiary);">10 May 14:22</span></td>
+                <td><span class="seal">Sealed</span></td>
+                <td colspan="2"><button style="font-size:11px; color:var(--royal-600); font-weight:600;">View ▾</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:20px;"><div class="ft"><span class="ic img"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="14" rx="2"/><circle cx="12" cy="10" r="3"/></svg></span><div><div class="nm">screenshot_upi.jpg</div><div class="meta">420 KB</div></div></div></td>
+                <td colspan="2"><span style="font-size:11.5px; color:var(--text-tertiary);">10 May 14:24</span></td>
+                <td><span class="seal">Sealed</span></td>
+                <td colspan="2"><button style="font-size:11px; color:var(--royal-600); font-weight:600;">View ▾</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============= DOCUMENTS VIEW ============= -->
+        <section class="view" data-view="documents">
+          <div class="page-head">
+            <div>
+              <div class="lbl">Legal documents</div>
+              <h1>Templates & drafts</h1>
+              <p class="sub">Lawyer-vetted templates you can fill in seconds. Have a lawyer review or finalize in a 60-min consult.</p>
+            </div>
+            <button class="btn-prm">+ Start blank doc</button>
+          </div>
+
+          <div class="vault-tabs" style="margin-bottom: 18px;">
+            <button class="on">All templates</button>
+            <button>Criminal</button>
+            <button>Family</button>
+            <button>Property</button>
+            <button>Business</button>
+            <button>My drafts (3)</button>
+          </div>
+
+          <div class="doc-templates">
+            <div class="doc-tpl">
+              <div class="ic red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg></div>
+              <h3>Section 41A response</h3>
+              <p>Standard notice response if police summon you. Auto-fills your details.</p>
+              <div class="meta"><span>3 pages</span><span>· Used 1,240×</span><span>· Free</span></div>
+            </div>
+            <div class="doc-tpl">
+              <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+              <h3>FIR drafting kit</h3>
+              <p>Step-by-step guide + sample FIR for crimes against person or property.</p>
+              <div class="meta"><span>8 pages</span><span>· Used 880×</span><span>· Free</span></div>
+            </div>
+            <div class="doc-tpl">
+              <div class="ic gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v10H3z"/><path d="M3 11h18"/></svg></div>
+              <h3>Anticipatory bail application</h3>
+              <p>Pre-arrest application. Requires lawyer review before filing.</p>
+              <div class="meta"><span>6 pages</span><span>· Used 412×</span><span>· ₹500 review</span></div>
+            </div>
+            <div class="doc-tpl">
+              <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
+              <h3>Lease termination notice</h3>
+              <p>Tenant- or landlord-side. Auto-calculates notice period by state.</p>
+              <div class="meta"><span>2 pages</span><span>· Used 1,890×</span><span>· Free</span></div>
+            </div>
+            <div class="doc-tpl">
+              <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="3"/><path d="M15 13a3 3 0 1 0 0-6"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/></svg></div>
+              <h3>Workplace ICC complaint</h3>
+              <p>POSH Act complaint structured for an Internal Complaints Committee.</p>
+              <div class="meta"><span>5 pages</span><span>· Used 322×</span><span>· Free</span></div>
+            </div>
+            <div class="doc-tpl">
+              <div class="ic gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M9 9h6v6H9z"/></svg></div>
+              <h3>NDA template</h3>
+              <p>Mutual or unilateral. Customizable jurisdiction and term.</p>
+              <div class="meta"><span>4 pages</span><span>· Used 2,400×</span><span>· ₹200 review</span></div>
+            </div>
+          </div>
+
+          <h2 style="margin: 32px 0 12px; font-size: 16px; font-weight: 700;">My drafts</h2>
+          <table class="vault-table">
+            <thead>
+              <tr><th style="padding-left:20px;">Draft</th><th>Template</th><th>Last edited</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding-left:20px;"><div class="ft"><span class="ic doc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><div><div class="nm">My_41A_response_draft.pdf</div><div class="meta">draft #3 · 86% complete</div></div></div></td>
+                <td>Section 41A response</td>
+                <td>19 May 22:12</td>
+                <td><span class="seal up">Sent to lawyer</span></td>
+                <td><button style="font-size:11px; color:var(--royal-600); font-weight:600;">Open ▾</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:20px;"><div class="ft"><span class="ic doc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><div><div class="nm">Landlord_notice_draft.pdf</div><div class="meta">draft #1 · 24% complete</div></div></div></td>
+                <td>Lease termination</td>
+                <td>15 May 11:42</td>
+                <td><span class="seal" style="background:rgba(201,169,97,0.14); color:#8c6f2a;">Draft</span></td>
+                <td><button style="font-size:11px; color:var(--royal-600); font-weight:600;">Continue ▾</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============= NOTIFICATIONS ============= -->
+        <section class="view" data-view="notifications">
+          <div class="page-head">
+            <div>
+              <div class="lbl">Notifications</div>
+              <h1>All updates</h1>
+              <p class="sub">4 unread · last cleared 2 days ago. You can mute by category in Settings.</p>
+            </div>
+            <button class="btn-sec">Mark all read</button>
+          </div>
+
+          <div style="font-size:11.5px; color:var(--text-tertiary); letter-spacing:0.08em; text-transform:uppercase; font-weight:600; margin: 14px 0 10px;">New</div>
+          <div class="notif-section">
+            <div class="notif-row unread">
+              <div class="ic red"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg></div>
+              <div class="info">
+                <div class="t">SOS escalation · Magistrate hearing 22 May</div>
+                <div class="s">Adv. Sharma flagged this for follow-up. Bail application drafted and ready for your review.</div>
+                <a class="link" href="#" onclick="setView('messages'); return false;">Open case #CS-2614 →</a>
+              </div>
+              <div class="when">2m ago</div>
+            </div>
+            <div class="notif-row unread">
+              <div class="ic gold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+              <div class="info">
+                <div class="t">Adv. Sharma sent you a document</div>
+                <div class="s">Section 41A response template · 312 KB · sealed</div>
+              </div>
+              <div class="when">18m ago</div>
+            </div>
+            <div class="notif-row unread">
+              <div class="ic green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></div>
+              <div class="info">
+                <div class="t">Evidence sealed · SHA-256 verified</div>
+                <div class="s">sos_clip_001.mp4 · 142 MB · chain of custody anchored to your private key.</div>
+              </div>
+              <div class="when">1h ago</div>
+            </div>
+            <div class="notif-row unread">
+              <div class="ic blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+              <div class="info">
+                <div class="t">Upcoming call · tomorrow 10:00</div>
+                <div class="s">Adv. Sharma will join your 41A appearance via video. Be at the police station 5 min early.</div>
+              </div>
+              <div class="when">3h ago</div>
+            </div>
+          </div>
+
+          <div style="font-size:11.5px; color:var(--text-tertiary); letter-spacing:0.08em; text-transform:uppercase; font-weight:600; margin: 24px 0 10px;">Earlier this week</div>
+          <div class="notif-section">
+            <div class="notif-row">
+              <div class="ic gold"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.6h8l-6.5 4.8 2.5 7.6L12 17.3 5.4 22l2.5-7.6L1.4 9.6h8z"/></svg></div>
+              <div class="info">
+                <div class="t">Adv. Reddy closed your UPI case</div>
+                <div class="s">₹1.2L recovered · rate your experience.</div>
+              </div>
+              <div class="when">3d ago</div>
+            </div>
+            <div class="notif-row">
+              <div class="ic blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/></svg></div>
+              <div class="info">
+                <div class="t">Sathi Plus renews in 30 days</div>
+                <div class="s">₹1,990 annual · auto-charge to UPI on 18 Jun.</div>
+              </div>
+              <div class="when">5d ago</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= SETTINGS ============= -->
+        <section class="view" data-view="settings">
+          <div class="page-head">
+            <div>
+              <div class="lbl">Settings</div>
+              <h1>Account & preferences</h1>
+              <p class="sub">Manage your profile, security, notifications, and emergency configuration.</p>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 240px 1fr; gap: 22px;">
+            <aside>
+              <div class="filter-card">
+                <div class="filter-row" style="padding: 8px; background:var(--bg-soft-2); border-radius: 7px; font-weight:600;"><label style="font-size:13px;">Profile</label></div>
+                <div class="filter-row" style="padding: 8px;"><label style="font-size:13px; color:var(--text-tertiary);">Security & privacy</label></div>
+                <div class="filter-row" style="padding: 8px;"><label style="font-size:13px; color:var(--text-tertiary);">Notifications</label></div>
+                <div class="filter-row" style="padding: 8px;"><label style="font-size:13px; color:var(--text-tertiary);">Emergency config</label></div>
+                <div class="filter-row" style="padding: 8px;"><label style="font-size:13px; color:var(--text-tertiary);">Billing & invoices</label></div>
+                <div class="filter-row" style="padding: 8px;"><label style="font-size:13px; color:var(--text-tertiary);">Connected devices</label></div>
+                <div class="filter-row" style="padding: 8px;"><label style="font-size:13px; color:var(--text-tertiary);">Danger zone</label></div>
+              </div>
+            </aside>
+
+            <div>
+              <div class="surface">
+                <div class="surface-head"><h2>Profile</h2></div>
+                <div class="surface-body">
+                  <div style="display:flex; gap:18px; align-items:center; padding-bottom: 18px; border-bottom: 1px solid var(--border-secondary); margin-bottom: 18px;">
+                    <div style="width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg, var(--gold-400), var(--gold-500)); color:var(--navy-900); display:grid; place-items:center; font-weight:700; font-size:26px;">P</div>
+                    <div>
+                      <div style="font-size:16px; font-weight:700;">Priya Mehta</div>
+                      <div style="font-size:12px; color:var(--text-tertiary); margin-top:2px;">Member since March 2025 · Verified phone & email</div>
+                      <div style="margin-top:8px; display:flex; gap:8px;">
+                        <button class="btn-sec" style="height:30px; font-size:12px;">Change photo</button>
+                        <button class="btn-sec" style="height:30px; font-size:12px;">Remove</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+                    <div>
+                      <label style="display:block; font-size:11.5px; color:var(--text-tertiary); font-weight:600; margin-bottom:6px;">Full name</label>
+                      <input style="width:100%; height:40px; padding:0 14px; border:1px solid var(--border-primary); border-radius:8px; font:inherit; font-size:13.5px; outline:0;" value="Priya Mehta" />
+                    </div>
+                    <div>
+                      <label style="display:block; font-size:11.5px; color:var(--text-tertiary); font-weight:600; margin-bottom:6px;">Phone</label>
+                      <input style="width:100%; height:40px; padding:0 14px; border:1px solid var(--border-primary); border-radius:8px; font:inherit; font-size:13.5px; outline:0; background:var(--bg-secondary);" value="+91 98765 43210" readonly />
+                    </div>
+                    <div>
+                      <label style="display:block; font-size:11.5px; color:var(--text-tertiary); font-weight:600; margin-bottom:6px;">Email</label>
+                      <input style="width:100%; height:40px; padding:0 14px; border:1px solid var(--border-primary); border-radius:8px; font:inherit; font-size:13.5px; outline:0;" value="priya@example.com" />
+                    </div>
+                    <div>
+                      <label style="display:block; font-size:11.5px; color:var(--text-tertiary); font-weight:600; margin-bottom:6px;">City</label>
+                      <input style="width:100%; height:40px; padding:0 14px; border:1px solid var(--border-primary); border-radius:8px; font:inherit; font-size:13.5px; outline:0;" value="New Delhi, India" />
+                    </div>
+                    <div>
+                      <label style="display:block; font-size:11.5px; color:var(--text-tertiary); font-weight:600; margin-bottom:6px;">Date of birth</label>
+                      <input style="width:100%; height:40px; padding:0 14px; border:1px solid var(--border-primary); border-radius:8px; font:inherit; font-size:13.5px; outline:0;" value="14 March 1995" />
+                    </div>
+                    <div>
+                      <label style="display:block; font-size:11.5px; color:var(--text-tertiary); font-weight:600; margin-bottom:6px;">Languages</label>
+                      <input style="width:100%; height:40px; padding:0 14px; border:1px solid var(--border-primary); border-radius:8px; font:inherit; font-size:13.5px; outline:0;" value="Hindi, English" />
+                    </div>
+                  </div>
+
+                  <div style="margin-top:18px; display:flex; gap:8px; justify-content: flex-end;">
+                    <button class="btn-sec">Cancel</button>
+                    <button class="btn-prm">Save changes</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="surface" style="margin-top: 18px;">
+                <div class="surface-head"><h2>Sign-in & security</h2></div>
+                <div class="surface-body" style="padding: 4px 20px;">
+                  <div class="sos-ch" style="border-bottom:1px solid var(--border-secondary);">
+                    <div class="ic green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+                    <div class="info"><div class="t">Face ID & vault lock</div><div class="s on">Enabled · last used 2 hours ago</div></div>
+                    <span class="sw"></span>
+                  </div>
+                  <div class="sos-ch" style="border-bottom:1px solid var(--border-secondary);">
+                    <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+                    <div class="info"><div class="t">Dark mode</div><div class="s">System default</div></div>
+                    <span class="sw off"></span>
+                  </div>
+                  <div class="sos-ch">
+                    <div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v10H3z"/><path d="M3 11h18M8 7V5h8v2"/></svg></div>
+                    <div class="info"><div class="t">Active sessions</div><div class="s">2 devices · Chrome (Mac), iPhone 15 Pro</div></div>
+                    <button class="btn-sec" style="height:30px; font-size:11.5px;">Manage</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="surface" style="margin-top: 18px; border-color:rgba(239,59,59,0.20);">
+                <div class="surface-head"><h2 style="color:var(--red-600);">Danger zone</h2></div>
+                <div class="surface-body">
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding: 8px 0;">
+                    <div>
+                      <div style="font-size:13.5px; font-weight:600;">Export all my data</div>
+                      <div style="font-size:11.5px; color:var(--text-tertiary);">Cases, evidence, messages, billing — encrypted zip via email.</div>
+                    </div>
+                    <button class="btn-sec">Request export</button>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding: 8px 0; border-top: 1px solid var(--border-secondary);">
+                    <div>
+                      <div style="font-size:13.5px; font-weight:600; color:var(--red-600);">Delete my account</div>
+                      <div style="font-size:11.5px; color:var(--text-tertiary);">Permanently delete all data. 30-day grace period.</div>
+                    </div>
+                    <button style="font-size:12.5px; padding:8px 14px; background:rgba(239,59,59,0.10); color:var(--red-600); border:1px solid rgba(239,59,59,0.30); border-radius:8px; font-weight:600;">Delete account</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ===== RIGHT RAIL ===== -->
+      <aside class="rail">
+        <div class="rail-section">
+          <div class="rail-h"><h3>Live activity</h3><span class="live">LIVE</span></div>
+          <div class="timeline" id="liveFeed">
+            <div class="tl-item">
+              <div class="dot blue"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8 8 0 0 1-15 4L3 21l5.5-3a8 8 0 1 0 12.5-6.5z"/></svg></div>
+              <div class="text">
+                <div class="t">New message · Adv. Sharma</div>
+                <div class="s">"Confirm in writing only…"</div>
+              </div>
+              <div class="when">2m</div>
+            </div>
+            <div class="tl-item">
+              <div class="dot green"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></div>
+              <div class="text">
+                <div class="t">Evidence sealed</div>
+                <div class="s">FIR_draft_section_41A.pdf</div>
+              </div>
+              <div class="when">7m</div>
+            </div>
+            <div class="tl-item">
+              <div class="dot gold"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+              <div class="text">
+                <div class="t">Reminder · 10:00 tomorrow</div>
+                <div class="s">PS appearance · Adv. joining via video</div>
+              </div>
+              <div class="when">12m</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rail-section">
+          <div class="rail-h"><h3>Lawyers online nearby</h3><span style="font-size:11.5px; color:var(--text-tertiary);">142 in Delhi</span></div>
+          <div class="rail-lawyer">
+            <div class="av" style="background: linear-gradient(135deg, #4d6fff, #1e40af);">AS</div>
+            <div class="info"><div class="n">Adv. Arjun Sharma</div><div class="s">Criminal · 2.1 km · 22s</div></div>
+            <span class="star">★ 4.9</span>
+          </div>
+          <div class="rail-lawyer">
+            <div class="av" style="background: linear-gradient(135deg, #f4a37a, #d97757);">MP</div>
+            <div class="info"><div class="n">Adv. Meera Patel</div><div class="s">Family · 3.4 km · 34s</div></div>
+            <span class="star">★ 4.8</span>
+          </div>
+          <div class="rail-lawyer">
+            <div class="av" style="background: linear-gradient(135deg, #34d399, #059669);">VR</div>
+            <div class="info"><div class="n">Adv. Vandana Reddy</div><div class="s">Cyber · Remote · 14s</div></div>
+            <span class="star">★ 4.9</span>
+          </div>
+          <button class="btn-sec" style="width:100%; margin-top:10px; height:32px; font-size:12px; justify-content:center;" onclick="setView('find')">View all 142 →</button>
+        </div>
+
+        <div class="rail-section">
+          <div class="rail-h"><h3>System status</h3></div>
+          <div class="rail-stat"><span class="l">SOS routing</span><span class="v" style="color:#16a34a;">●  Operational</span></div>
+          <div class="rail-stat"><span class="l">Evidence vault</span><span class="v" style="color:#16a34a;">●  Operational</span></div>
+          <div class="rail-stat"><span class="l">Encryption tier</span><span class="v" style="color:#16a34a;">●  Operational</span></div>
+          <div class="rail-stat"><span class="l">BCI verification API</span><span class="v" style="color:#16a34a;">●  Operational</span></div>
+          <div class="rail-stat"><span class="l">Avg India response</span><span class="v">26s</span></div>
+        </div>
+
+        <div class="rail-section">
+          <div class="rail-h"><h3>Tip from Sathi AI</h3></div>
+          <div class="rail-tip">
+            <span class="ic">!</span>
+            <div>
+              <div class="t">Get a Section 41A primer before tomorrow's appearance</div>
+              <div class="s">3-minute read · written by Adv. Sharma.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg></span>
+  <span id="toastMsg">Saved</span>
+</div>
+
+<script>
+function setView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.getAttribute('data-view') === name));
+  document.querySelectorAll('.sb-item').forEach(s => s.classList.toggle('active', s.getAttribute('data-view') === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.sb-item[data-view]').forEach(it => {
+  it.addEventListener('click', () => setView(it.getAttribute('data-view')));
+});
+
+// SOS trigger (just animates state)
+document.getElementById('triggerSosBtn').addEventListener('click', () => {
+  const card = document.getElementById('sosStatusCard');
+  const ic = document.getElementById('sosStateIc');
+  const title = document.getElementById('sosStateTitle');
+  card.classList.add('armed');
+  ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg>';
+  title.textContent = 'SOS firing — connecting…';
+  showToast('SOS triggered · matching lawyer');
+  setTimeout(() => { window.location.href = 'video-call.html'; }, 1400);
+});
+
+// Notification top icon → notifications view
+document.getElementById('notifTopBtn').addEventListener('click', () => setView('notifications'));
+
+// Channel switches
+document.querySelectorAll('.sos-ch .sw').forEach(sw => {
+  sw.addEventListener('click', () => sw.classList.toggle('off'));
+});
+
+// Filter checkbox visuals (no logic, just feedback)
+document.querySelectorAll('.filter-rating .r').forEach(b => {
+  b.addEventListener('click', () => {
+    b.parentElement.querySelectorAll('.r').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+  });
+});
+
+// Message thread list switching
+document.querySelectorAll('.msg-list-row').forEach(r => {
+  r.addEventListener('click', () => {
+    document.querySelectorAll('.msg-list-row').forEach(x => x.classList.remove('on'));
+    r.classList.add('on');
+  });
+});
+
+// Toast
+let toastT;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// Keyboard SOS shortcut
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === 's' || e.key === 'S')) {
+    e.preventDefault();
+    setView('sos');
+    showToast('SOS Center opened via ⌘⇧S');
+  }
+});
+</script>
+
+</body>
+</html>
+
